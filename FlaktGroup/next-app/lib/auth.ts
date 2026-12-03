@@ -9,7 +9,8 @@ export type RoleCompte = Role | 'EMPLOYE';
 export interface Compte {
   /** Adresse e-mail = identifiant de connexion (en minuscules). */
   email: string;
-  hash: string;
+  /** Empreinte du mot de passe (mode navigateur uniquement ; jamais envoyée par le serveur). */
+  hash?: string;
   nom: string;
   role: RoleCompte;
   /** Pour un employé : son propre dossier. */

@@ -17,26 +17,32 @@ npm install
 npm run dev
 ```
 
-## Brancher l'API PHP réelle
+## Base de données (PostgreSQL / Neon)
 
-Copier `.env.local.example` en `.env.local`, puis :
+Les dossiers, l'historique, les accès et **les comptes** sont stockés dans une base PostgreSQL
+hébergée gratuitement par **Neon** (intégration Vercel). L'API est dans `app/api/route.ts`
+(même contrat `?action=`), les tables sont créées automatiquement au premier appel, et les
+3 comptes RH / IT / Manager sont ajoutés si la base est vide.
+
+| Table | Contenu |
+|---|---|
+| `dossiers` | nom, prénom, e-mail, statut, dates, matériel |
+| `historique` | chaque étape : statut, rôle, commentaire, date |
+| `acces` | AD / MAIL / VPN / ERP par dossier |
+| `comptes` | e-mail, mot de passe chiffré (scrypt), rôle, dossier lié |
+
+**Sur Vercel** : projet → *Storage* → *Create Database* → *Neon* → *Connect* (ajoute `DATABASE_URL`),
+puis *Settings → Environment Variables* → `SESSION_SECRET` = une longue phrase secrète → *Redeploy*.
+
+**En local** : créer `next-app/.env.local` :
 
 ```
-NEXT_PUBLIC_USE_MOCK=false
-NEXT_PUBLIC_API_URL=http://localhost/abou/api/index.php
+DATABASE_URL=postgresql://...   (copier depuis Vercel → Storage → Neon → .env.local)
+SESSION_SECRET=une-longue-phrase-secrete
 ```
 
-Relancer `npm run dev`. L'API doit autoriser les requêtes **CORS**,
-car l'application tourne sur le port 3000.
-
-## Servir depuis WAMP (sans Node le jour de la démo)
-
-```bash
-set NEXT_PUBLIC_BASE_PATH=/abou/FlaktGroup/next-app/out
-npm run build
-```
-
-Le dossier `out/` contient un site statique : http://localhost/abou/FlaktGroup/next-app/out/
+Sans `.env.local`, `lancer_demo.bat` démarre en **mode démo** (`NEXT_PUBLIC_USE_MOCK=true`) :
+les données restent dans le navigateur.
 
 ## Architecture
 

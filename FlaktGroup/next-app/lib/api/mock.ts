@@ -1,6 +1,7 @@
 // Implémentation de démo, sans serveur : les dossiers vivent dans le navigateur
 // (localStorage) et suivent les mêmes règles que l'API (machine à états, historique).
 // Sert à développer sans attendre le back, et de plan B pendant la démo.
+import { creerCompteEmploye, emailDisponible, supprimerCompteEmploye, type Identifiants } from '../auth';
 import { config } from '../config';
 import { maintenantSQL } from '../dates';
 import { correspond, normaliserDossier } from '../normalisation';
@@ -113,6 +114,15 @@ export class MockApi implements ApiService {
     return dossier;
   }
 
+  async creerMembre(demande: DemandeArrivee, role: Role): Promise<{ dossier: Dossier; identifiants: Identifiants }> {
+    if (!(await emailDisponible(demande.email))) {
+      throw ApiError.validation('Un compte utilise déjà cette adresse e-mail.');
+    }
+    const dossier = await this.creerDossier(demande, role);
+    const identifiants = await creerCompteEmploye(dossier);
+    return { dossier, identifiants };
+  }
+
   async changerEtape(id: number, cible: Statut, role: Role, p: ParametresEtape = {}): Promise<Dossier> {
     await attendre();
     const actuel = this.trouver(id);
@@ -147,6 +157,7 @@ export class MockApi implements ApiService {
     this.trouver(id);
     this.dossiers = this.liste().filter((d) => d.id !== id);
     this.sauver();
+    await supprimerCompteEmploye(id);
   }
 
   async getAcces(id: number): Promise<Acces[]> {

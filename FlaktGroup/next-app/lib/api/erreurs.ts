@@ -67,6 +67,9 @@ export class ApiError extends Error {
         status,
       );
     }
+    if (status === 401) {
+      return new ApiError('validation', message ?? 'Session expirée : reconnectez-vous.', c ?? 'SESSION', status);
+    }
     if (status === 404 || c === 'INTROUVABLE') {
       return new ApiError('introuvable', message ?? 'Dossier introuvable.', c, status);
     }

@@ -1,5 +1,6 @@
-// Implémentation réelle : appelle l'API PHP/MySQL de l'équipe.
-// Enveloppe attendue (voir API_CONTRACT.md) :
+// Implémentation réelle : appelle l'API du serveur (app/api/route.ts, base PostgreSQL).
+// Le jeton de session est envoyé dans l'en-tête Authorization.
+// Enveloppe attendue :
 //   { "success": true,  "data": ..., "error": null }
 //   { "success": false, "data": null, "error": { "code": "...", "message": "..." } }
 // Une réponse « brute » (data directement à la racine) est aussi acceptée.
@@ -15,6 +16,8 @@ import {
   toStrOrNull,
 } from '../normalisation';
 import type { Acces, DemandeArrivee, Dossier, EtatAcces, ParametresEtape, Role, Statut } from '../types';
+import { lireJeton } from '../session';
+import type { Identifiants } from '../auth';
 import { ApiError } from './erreurs';
 import type { ApiService } from './service';
 
@@ -49,6 +52,17 @@ export class HttpApi implements ApiService {
   async creerDossier(demande: DemandeArrivee, role: Role): Promise<Dossier> {
     const data = await this.post('creer', { ...demandeVersJson(demande), role }, role);
     return this.dossierOuRechargement(data);
+  }
+
+  /** Crée le dossier ET le compte employé (le serveur renvoie les identifiants temporaires). */
+  async creerMembre(demande: DemandeArrivee, role: Role): Promise<{ dossier: Dossier; identifiants: Identifiants }> {
+    const data = await this.post('creer', { ...demandeVersJson(demande), role }, role);
+    const dossier = await this.dossierOuRechargement(data);
+    const brut: Record<string, unknown> = estObjet(data) && estObjet(data.identifiants) ? data.identifiants : {};
+    return {
+      dossier,
+      identifiants: { email: String(brut.email ?? dossier.email), motDePasse: String(brut.motDePasse ?? '') },
+    };
   }
 
   async changerEtape(id: number, cible: Statut, role: Role, p: ParametresEtape = {}): Promise<Dossier> {
@@ -119,21 +133,22 @@ export class HttpApi implements ApiService {
     return u.toString();
   }
 
-  private get(action: string, params?: Record<string, string>) {
-    return this.envoyer(this.url(action, params), {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-    });
+  private entetes(extra: Record<string, string> = {}): Record<string, string> {
+    const jeton = typeof window !== 'undefined' ? lireJeton() : null;
+    return { Accept: 'application/json', ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}), ...extra };
   }
 
-  private post(action: string, corps: Record<string, unknown>, role: Role) {
+  get(action: string, params?: Record<string, string>) {
+    return this.envoyer(this.url(action, params), { method: 'GET', headers: this.entetes() });
+  }
+
+  post(action: string, corps: Record<string, unknown>, role?: Role) {
     return this.envoyer(this.url(action), {
       method: 'POST',
-      headers: {
+      headers: this.entetes({
         'Content-Type': 'application/json; charset=utf-8',
-        Accept: 'application/json',
-        'X-Role': role,
-      },
+        ...(role ? { 'X-Role': role } : {}),
+      }),
       body: JSON.stringify(corps),
     });
   }

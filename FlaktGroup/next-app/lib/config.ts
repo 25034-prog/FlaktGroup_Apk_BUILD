@@ -2,9 +2,10 @@
 // Modifiable sans toucher au code via un fichier .env.local (voir .env.local.example).
 export const config = {
   /** true : données de démo stockées dans le navigateur. false : API PHP réelle. */
-  useMock: (process.env.NEXT_PUBLIC_USE_MOCK ?? 'true') !== 'false',
+  // Par défaut : base de données via l'API du serveur (app/api). NEXT_PUBLIC_USE_MOCK=true pour le mode démo.
+  useMock: process.env.NEXT_PUBLIC_USE_MOCK === 'true',
   /** URL du script PHP qui reçoit ?action=... */
-  apiUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost/abou/FlaktGroup/api/index.php',
+  apiUrl: process.env.NEXT_PUBLIC_API_URL || '/api',
   timeoutMs: 10_000,
   /**
    * Si true, l'application appelle ?action=acces automatiquement :

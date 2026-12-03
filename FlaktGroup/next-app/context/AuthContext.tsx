@@ -1,16 +1,10 @@
 'use client';
 
 // Utilisateur connecté (RH, IT, Manager ou Employé) + gestion de son compte.
+// Les opérations passent par authService : base de données (par défaut) ou navigateur (mode démo).
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import {
-  changerEmail as changerEmailCompte,
-  changerMotDePasse as changerMotDePasseCompte,
-  chargerComptes,
-  ecrireSession,
-  lireSession,
-  verifier,
-  type Compte,
-} from '@/lib/auth';
+import type { Compte } from '@/lib/auth';
+import { authService } from '@/lib/authService';
 
 interface AuthCtx {
   utilisateur: Compte | null;
@@ -32,16 +26,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let actif = true;
-    (async () => {
-      const comptes = await chargerComptes(); // crée les comptes RH / IT / Manager au premier lancement
-      const session = lireSession();
-      const c = session ? (comptes.find((x) => x.email === session) ?? null) : null;
-      if (session && !c) ecrireSession(null);
-      if (actif) {
-        setUtilisateur(c);
-        setPret(true);
-      }
-    })();
+    authService
+      .restaurer()
+      .then((c) => {
+        if (actif) setUtilisateur(c);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (actif) setPret(true);
+      });
     return () => {
       actif = false;
     };
@@ -49,26 +42,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const connexion = useCallback(async (email: string, motDePasse: string) => {
     if (!email.trim() || !motDePasse) return 'Saisissez votre adresse e-mail et votre mot de passe.';
-    const c = await verifier(email, motDePasse);
-    if (!c) return 'Adresse e-mail ou mot de passe incorrect.';
-    ecrireSession(c.email);
-    setUtilisateur(c);
-    return null;
+    const r = await authService.connexion(email, motDePasse);
+    if (r.compte) setUtilisateur(r.compte);
+    return r.erreur;
   }, []);
 
   const deconnexion = useCallback(() => {
-    ecrireSession(null);
+    authService.deconnexion();
     setUtilisateur(null);
   }, []);
 
   const changerEmail = useCallback(
     async (motDePasse: string, nouvelEmail: string) => {
       if (!utilisateur) return 'Vous n’êtes pas connecté.';
-      const r = await changerEmailCompte(utilisateur.email, motDePasse, nouvelEmail);
-      if (r.erreur !== null) return r.erreur;
-      ecrireSession(r.compte.email);
-      setUtilisateur(r.compte);
-      return null;
+      const r = await authService.changerEmail(utilisateur, motDePasse, nouvelEmail);
+      if (r.compte) setUtilisateur(r.compte);
+      return r.erreur;
     },
     [utilisateur],
   );
@@ -76,10 +65,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const changerMotDePasse = useCallback(
     async (actuel: string, nouveau: string) => {
       if (!utilisateur) return 'Vous n’êtes pas connecté.';
-      const r = await changerMotDePasseCompte(utilisateur.email, actuel, nouveau);
-      if (r.erreur !== null) return r.erreur;
-      setUtilisateur(r.compte);
-      return null;
+      const r = await authService.changerMotDePasse(utilisateur, actuel, nouveau);
+      if (r.compte) setUtilisateur(r.compte);
+      return r.erreur;
     },
     [utilisateur],
   );

@@ -1,3 +1,4 @@
+import type { Identifiants } from '../auth';
 import type { Acces, DemandeArrivee, Dossier, EtatAcces, ParametresEtape, Role, Statut } from '../types';
 
 /**
@@ -11,6 +12,8 @@ export interface ApiService {
   getDossier(id: number): Promise<Dossier>;
   /** POST ?action=creer */
   creerDossier(demande: DemandeArrivee, role: Role): Promise<Dossier>;
+  /** Crée le dossier + le compte employé, renvoie les identifiants temporaires. */
+  creerMembre(demande: DemandeArrivee, role: Role): Promise<{ dossier: Dossier; identifiants: Identifiants }>;
   /** POST ?action=etape */
   changerEtape(id: number, cible: Statut, role: Role, params?: ParametresEtape): Promise<Dossier>;
   /** POST ?action=supprimer (RH uniquement) */

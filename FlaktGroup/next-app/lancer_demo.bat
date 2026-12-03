@@ -23,7 +23,7 @@ if errorlevel 1 (
 
 for /f "delims=" %%v in ('node -v') do echo Node.js %%v detecte.
 
-if not exist "node_modules\next" (
+if not exist "node_modules\@neondatabase\serverless" (
   echo.
   echo === Installation des dependances - environ 200 Mo, une seule fois ===
   call npm install
@@ -33,6 +33,13 @@ if not exist "node_modules\next" (
     pause
     exit /b 1
   )
+)
+
+if not exist ".env.local" (
+  echo.
+  echo [INFO] Pas de fichier .env.local : mode DEMO, donnees gardees dans le navigateur.
+  echo        Pour utiliser la base de donnees, cree .env.local avec DATABASE_URL - voir README.
+  set NEXT_PUBLIC_USE_MOCK=true
 )
 
 echo.

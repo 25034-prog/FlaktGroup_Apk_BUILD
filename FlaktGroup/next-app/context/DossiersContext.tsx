@@ -3,7 +3,7 @@
 // État partagé des dossiers : liste, filtres, recherche, chargement, erreurs, actions.
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError, versApiError } from '@/lib/api';
-import { creerCompteEmploye, emailDisponible, supprimerCompteEmploye, type Identifiants } from '@/lib/auth';
+import type { Identifiants } from '@/lib/auth';
 import { config } from '@/lib/config';
 import { horodatage } from '@/lib/dates';
 import { correspond, derniereActivite } from '@/lib/normalisation';
@@ -115,12 +115,8 @@ export function DossiersProvider({ children }: { children: ReactNode }) {
   /** Crée le dossier ET le compte de connexion de l'employé (Espace employé). */
   const creer = useCallback(
     async (demande: DemandeArrivee, role: Role) => {
-      if (!(await emailDisponible(demande.email))) {
-        throw ApiError.validation('Un compte utilise déjà cette adresse e-mail.');
-      }
-      const dossier = await api.creerDossier(demande, role);
+      const { dossier, identifiants } = await api.creerMembre(demande, role);
       remplacer(dossier);
-      const identifiants = await creerCompteEmploye(dossier);
       return { dossier, identifiants };
     },
     [remplacer],
@@ -130,7 +126,6 @@ export function DossiersProvider({ children }: { children: ReactNode }) {
   const supprimer = useCallback(async (d: Dossier, role: Role) => {
     await api.supprimerDossier(d.id, role);
     setDossiers((prev) => prev.filter((x) => x.id !== d.id));
-    await supprimerCompteEmploye(d.id);
   }, []);
 
   /** Appelle ?action=acces aux étapes qui touchent les comptes. */
