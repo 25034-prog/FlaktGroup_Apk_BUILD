@@ -1,0 +1,698 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "1",
+      "nom": "Martin",
+      "prenom": "Léa",
+      "email": "lea.martin@flaktgroup.example",
+      "poste": "Ingénieure HVAC",
+      "service": "R&D",
+      "manager_nom": "Claire Fontaine",
+      "statut": "DEMANDE_CREEE",
+      "date_arrivee": "2026-10-22",
+      "date_depart": null,
+      "materiel": [
+        "PC portable",
+        "Écran",
+        "Badge"
+      ],
+      "commentaire": "Prévoir un double écran pour la CAO.",
+      "historique": [
+        {
+          "statut": "DEMANDE_CREEE",
+          "role": "RH",
+          "commentaire": "Prévoir un double écran pour la CAO.",
+          "date": "2026-10-01 09:00:00"
+        }
+      ],
+      "acces": [],
+      "created_at": "2026-10-01 09:00:00",
+      "updated_at": "2026-10-01 09:00:00"
+    },
+    {
+      "id": "2",
+      "nom": "Benali",
+      "prenom": "Karim",
+      "email": "karim.benali@flaktgroup.example",
+      "poste": "Technicien de maintenance",
+      "service": "Production",
+      "manager_nom": "Marc Lefèvre",
+      "statut": "VERIFICATION_IT",
+      "date_arrivee": "2026-10-25",
+      "date_depart": null,
+      "materiel": [
+        "PC portable",
+        "Téléphone",
+        "Badge"
+      ],
+      "commentaire": null,
+      "historique": [
+        {
+          "statut": "DEMANDE_CREEE",
+          "role": "RH",
+          "commentaire": null,
+          "date": "2026-10-04 09:00:00"
+        },
+        {
+          "statut": "VERIFICATION_IT",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-05 11:00:00"
+        }
+      ],
+      "acces": [],
+      "created_at": "2026-10-04 09:00:00",
+      "updated_at": "2026-10-05 11:00:00"
+    },
+    {
+      "id": "3",
+      "nom": "Dubois",
+      "prenom": "Sophie",
+      "email": "sophie.dubois@flaktgroup.example",
+      "poste": "Cheffe de projet",
+      "service": "R&D",
+      "manager_nom": "Claire Fontaine",
+      "statut": "EN_PAUSE_INVESTISSEMENT",
+      "date_arrivee": "2026-10-28",
+      "date_depart": null,
+      "materiel": [
+        "PC portable",
+        "Écran",
+        "Casque",
+        "Badge"
+      ],
+      "commentaire": null,
+      "historique": [
+        {
+          "statut": "DEMANDE_CREEE",
+          "role": "RH",
+          "commentaire": null,
+          "date": "2026-10-07 09:00:00"
+        },
+        {
+          "statut": "VERIFICATION_IT",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-08 11:00:00"
+        },
+        {
+          "statut": "EN_PAUSE_INVESTISSEMENT",
+          "role": "IT",
+          "commentaire": "Écran 34\" et casque en rupture de stock, demande d'achat envoyée.",
+          "date": "2026-10-09 13:00:00"
+        }
+      ],
+      "acces": [],
+      "created_at": "2026-10-07 09:00:00",
+      "updated_at": "2026-10-09 13:00:00"
+    },
+    {
+      "id": "4",
+      "nom": "Diallo",
+      "prenom": "Moussa",
+      "email": "moussa.diallo@flaktgroup.example",
+      "poste": "Commercial grands comptes",
+      "service": "Commercial",
+      "manager_nom": "Nadia Haddad",
+      "statut": "MATERIEL_OK",
+      "date_arrivee": "2026-10-31",
+      "date_depart": null,
+      "materiel": [
+        "PC portable",
+        "Téléphone",
+        "Badge"
+      ],
+      "commentaire": null,
+      "historique": [
+        {
+          "statut": "DEMANDE_CREEE",
+          "role": "RH",
+          "commentaire": null,
+          "date": "2026-10-10 09:00:00"
+        },
+        {
+          "statut": "VERIFICATION_IT",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-11 11:00:00"
+        },
+        {
+          "statut": "MATERIEL_OK",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-12 13:00:00"
+        }
+      ],
+      "acces": [],
+      "created_at": "2026-10-10 09:00:00",
+      "updated_at": "2026-10-12 13:00:00"
+    },
+    {
+      "id": "5",
+      "nom": "Bernard",
+      "prenom": "Julie",
+      "email": "julie.bernard@flaktgroup.example",
+      "poste": "Contrôleuse de gestion",
+      "service": "Finance",
+      "manager_nom": "Olivier Roux",
+      "statut": "COMPTE_CREE",
+      "date_arrivee": "2026-11-03",
+      "date_depart": null,
+      "materiel": [
+        "PC portable",
+        "Écran",
+        "Badge"
+      ],
+      "commentaire": null,
+      "historique": [
+        {
+          "statut": "DEMANDE_CREEE",
+          "role": "RH",
+          "commentaire": null,
+          "date": "2026-10-13 09:00:00"
+        },
+        {
+          "statut": "VERIFICATION_IT",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-14 11:00:00"
+        },
+        {
+          "statut": "MATERIEL_OK",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-15 13:00:00"
+        },
+        {
+          "statut": "COMPTE_CREE",
+          "role": "IT",
+          "commentaire": "Comptes AD, messagerie, VPN et ERP créés.",
+          "date": "2026-10-16 15:00:00"
+        }
+      ],
+      "acces": [
+        {
+          "id": 51,
+          "type": "AD",
+          "etat": "ACTIF",
+          "identifiant": "julie.bernard",
+          "date": "2026-10-16 15:00:00"
+        },
+        {
+          "id": 52,
+          "type": "MAIL",
+          "etat": "ACTIF",
+          "identifiant": "julie.bernard@flaktgroup.example",
+          "date": "2026-10-16 15:00:00"
+        },
+        {
+          "id": 53,
+          "type": "VPN",
+          "etat": "ACTIF",
+          "identifiant": "julie.bernard-vpn",
+          "date": "2026-10-16 15:00:00"
+        },
+        {
+          "id": 54,
+          "type": "ERP",
+          "etat": "ACTIF",
+          "identifiant": "julie.bernard-erp",
+          "date": "2026-10-16 15:00:00"
+        }
+      ],
+      "created_at": "2026-10-13 09:00:00",
+      "updated_at": "2026-10-16 15:00:00"
+    },
+    {
+      "id": "6",
+      "nom": "Petit",
+      "prenom": "Thomas",
+      "email": "thomas.petit@flaktgroup.example",
+      "poste": "Responsable logistique",
+      "service": "Logistique",
+      "manager_nom": "Marc Lefèvre",
+      "statut": "MANAGER_INFORME",
+      "date_arrivee": "2026-11-06",
+      "date_depart": null,
+      "materiel": [
+        "PC portable",
+        "Téléphone",
+        "Badge"
+      ],
+      "commentaire": null,
+      "historique": [
+        {
+          "statut": "DEMANDE_CREEE",
+          "role": "RH",
+          "commentaire": null,
+          "date": "2026-10-16 09:00:00"
+        },
+        {
+          "statut": "VERIFICATION_IT",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-17 11:00:00"
+        },
+        {
+          "statut": "MATERIEL_OK",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-18 13:00:00"
+        },
+        {
+          "statut": "COMPTE_CREE",
+          "role": "IT",
+          "commentaire": "Comptes AD, messagerie, VPN et ERP créés.",
+          "date": "2026-10-19 15:00:00"
+        },
+        {
+          "statut": "MANAGER_INFORME",
+          "role": "MANAGER",
+          "commentaire": "Accueil prévu à 9h, poste préparé.",
+          "date": "2026-10-20 17:00:00"
+        }
+      ],
+      "acces": [
+        {
+          "id": 61,
+          "type": "AD",
+          "etat": "ACTIF",
+          "identifiant": "thomas.petit",
+          "date": "2026-10-20 17:00:00"
+        },
+        {
+          "id": 62,
+          "type": "MAIL",
+          "etat": "ACTIF",
+          "identifiant": "thomas.petit@flaktgroup.example",
+          "date": "2026-10-20 17:00:00"
+        },
+        {
+          "id": 63,
+          "type": "VPN",
+          "etat": "ACTIF",
+          "identifiant": "thomas.petit-vpn",
+          "date": "2026-10-20 17:00:00"
+        },
+        {
+          "id": 64,
+          "type": "ERP",
+          "etat": "ACTIF",
+          "identifiant": "thomas.petit-erp",
+          "date": "2026-10-20 17:00:00"
+        }
+      ],
+      "created_at": "2026-10-16 09:00:00",
+      "updated_at": "2026-10-20 17:00:00"
+    },
+    {
+      "id": "7",
+      "nom": "Sow",
+      "prenom": "Aïcha",
+      "email": "aicha.sow@flaktgroup.example",
+      "poste": "Acheteuse",
+      "service": "Finance",
+      "manager_nom": "Olivier Roux",
+      "statut": "DEPART_DECLARE",
+      "date_arrivee": "2026-11-09",
+      "date_depart": "2026-12-25",
+      "materiel": [
+        "PC portable",
+        "Badge"
+      ],
+      "commentaire": null,
+      "historique": [
+        {
+          "statut": "DEMANDE_CREEE",
+          "role": "RH",
+          "commentaire": null,
+          "date": "2026-10-19 09:00:00"
+        },
+        {
+          "statut": "VERIFICATION_IT",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-20 11:00:00"
+        },
+        {
+          "statut": "MATERIEL_OK",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-21 13:00:00"
+        },
+        {
+          "statut": "COMPTE_CREE",
+          "role": "IT",
+          "commentaire": "Comptes AD, messagerie, VPN et ERP créés.",
+          "date": "2026-10-22 15:00:00"
+        },
+        {
+          "statut": "MANAGER_INFORME",
+          "role": "MANAGER",
+          "commentaire": "Accueil prévu à 9h, poste préparé.",
+          "date": "2026-10-23 17:00:00"
+        },
+        {
+          "statut": "DEPART_DECLARE",
+          "role": "RH",
+          "commentaire": "Fin de contrat.",
+          "date": "2026-10-24 19:00:00"
+        }
+      ],
+      "acces": [
+        {
+          "id": 71,
+          "type": "AD",
+          "etat": "ACTIF",
+          "identifiant": "aicha.sow",
+          "date": "2026-10-24 19:00:00"
+        },
+        {
+          "id": 72,
+          "type": "MAIL",
+          "etat": "ACTIF",
+          "identifiant": "aicha.sow@flaktgroup.example",
+          "date": "2026-10-24 19:00:00"
+        },
+        {
+          "id": 73,
+          "type": "VPN",
+          "etat": "ACTIF",
+          "identifiant": "aicha.sow-vpn",
+          "date": "2026-10-24 19:00:00"
+        },
+        {
+          "id": 74,
+          "type": "ERP",
+          "etat": "ACTIF",
+          "identifiant": "aicha.sow-erp",
+          "date": "2026-10-24 19:00:00"
+        }
+      ],
+      "created_at": "2026-10-19 09:00:00",
+      "updated_at": "2026-10-24 19:00:00"
+    },
+    {
+      "id": "8",
+      "nom": "Moreau",
+      "prenom": "Nicolas",
+      "email": "nicolas.moreau@flaktgroup.example",
+      "poste": "Développeur ERP",
+      "service": "Informatique",
+      "manager_nom": "Samir Belkacem",
+      "statut": "EN_SUIVI_MAIL",
+      "date_arrivee": "2026-11-12",
+      "date_depart": "2026-12-29",
+      "materiel": [
+        "PC portable",
+        "Écran",
+        "Clavier / souris",
+        "Badge"
+      ],
+      "commentaire": null,
+      "historique": [
+        {
+          "statut": "DEMANDE_CREEE",
+          "role": "RH",
+          "commentaire": null,
+          "date": "2026-10-22 09:00:00"
+        },
+        {
+          "statut": "VERIFICATION_IT",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-23 11:00:00"
+        },
+        {
+          "statut": "MATERIEL_OK",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-24 13:00:00"
+        },
+        {
+          "statut": "COMPTE_CREE",
+          "role": "IT",
+          "commentaire": "Comptes AD, messagerie, VPN et ERP créés.",
+          "date": "2026-10-25 15:00:00"
+        },
+        {
+          "statut": "MANAGER_INFORME",
+          "role": "MANAGER",
+          "commentaire": "Accueil prévu à 9h, poste préparé.",
+          "date": "2026-10-26 17:00:00"
+        },
+        {
+          "statut": "DEPART_DECLARE",
+          "role": "RH",
+          "commentaire": "Fin de contrat.",
+          "date": "2026-10-27 19:00:00"
+        },
+        {
+          "statut": "EN_SUIVI_MAIL",
+          "role": "IT",
+          "commentaire": "Mails redirigés vers le manager pendant 30 jours.",
+          "date": "2026-10-28 21:00:00"
+        }
+      ],
+      "acces": [
+        {
+          "id": 81,
+          "type": "AD",
+          "etat": "DESACTIVE",
+          "identifiant": "nicolas.moreau",
+          "date": "2026-10-28 21:00:00"
+        },
+        {
+          "id": 82,
+          "type": "MAIL",
+          "etat": "DESACTIVE",
+          "identifiant": "nicolas.moreau@flaktgroup.example",
+          "date": "2026-10-28 21:00:00"
+        },
+        {
+          "id": 83,
+          "type": "VPN",
+          "etat": "DESACTIVE",
+          "identifiant": "nicolas.moreau-vpn",
+          "date": "2026-10-28 21:00:00"
+        },
+        {
+          "id": 84,
+          "type": "ERP",
+          "etat": "DESACTIVE",
+          "identifiant": "nicolas.moreau-erp",
+          "date": "2026-10-28 21:00:00"
+        }
+      ],
+      "created_at": "2026-10-22 09:00:00",
+      "updated_at": "2026-10-28 21:00:00"
+    },
+    {
+      "id": "9",
+      "nom": "Ould Ahmed",
+      "prenom": "Fatima",
+      "email": "fatima.ould-ahmed@flaktgroup.example",
+      "poste": "Chargée RH",
+      "service": "Ressources humaines",
+      "manager_nom": "Hélène Garnier",
+      "statut": "RAPPEL_ENVOYE",
+      "date_arrivee": "2026-11-15",
+      "date_depart": "2027-01-02",
+      "materiel": [
+        "PC portable",
+        "Badge"
+      ],
+      "commentaire": null,
+      "historique": [
+        {
+          "statut": "DEMANDE_CREEE",
+          "role": "RH",
+          "commentaire": null,
+          "date": "2026-10-25 09:00:00"
+        },
+        {
+          "statut": "VERIFICATION_IT",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-26 11:00:00"
+        },
+        {
+          "statut": "MATERIEL_OK",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-27 13:00:00"
+        },
+        {
+          "statut": "COMPTE_CREE",
+          "role": "IT",
+          "commentaire": "Comptes AD, messagerie, VPN et ERP créés.",
+          "date": "2026-10-28 15:00:00"
+        },
+        {
+          "statut": "MANAGER_INFORME",
+          "role": "MANAGER",
+          "commentaire": "Accueil prévu à 9h, poste préparé.",
+          "date": "2026-10-29 17:00:00"
+        },
+        {
+          "statut": "DEPART_DECLARE",
+          "role": "RH",
+          "commentaire": "Fin de contrat.",
+          "date": "2026-10-30 19:00:00"
+        },
+        {
+          "statut": "EN_SUIVI_MAIL",
+          "role": "IT",
+          "commentaire": "Mails redirigés vers le manager pendant 30 jours.",
+          "date": "2026-10-31 21:00:00"
+        },
+        {
+          "statut": "RAPPEL_ENVOYE",
+          "role": "IT",
+          "commentaire": "Rappel : PC portable et badge à restituer.",
+          "date": "2026-11-01 23:00:00"
+        }
+      ],
+      "acces": [
+        {
+          "id": 91,
+          "type": "AD",
+          "etat": "DESACTIVE",
+          "identifiant": "fatima.ould-ahmed",
+          "date": "2026-11-01 23:00:00"
+        },
+        {
+          "id": 92,
+          "type": "MAIL",
+          "etat": "DESACTIVE",
+          "identifiant": "fatima.ould-ahmed@flaktgroup.example",
+          "date": "2026-11-01 23:00:00"
+        },
+        {
+          "id": 93,
+          "type": "VPN",
+          "etat": "DESACTIVE",
+          "identifiant": "fatima.ould-ahmed-vpn",
+          "date": "2026-11-01 23:00:00"
+        },
+        {
+          "id": 94,
+          "type": "ERP",
+          "etat": "DESACTIVE",
+          "identifiant": "fatima.ould-ahmed-erp",
+          "date": "2026-11-01 23:00:00"
+        }
+      ],
+      "created_at": "2026-10-25 09:00:00",
+      "updated_at": "2026-11-01 23:00:00"
+    },
+    {
+      "id": "10",
+      "nom": "Laurent",
+      "prenom": "Pierre",
+      "email": "pierre.laurent@flaktgroup.example",
+      "poste": "Dessinateur industriel",
+      "service": "R&D",
+      "manager_nom": "Claire Fontaine",
+      "statut": "FERME",
+      "date_arrivee": "2026-11-18",
+      "date_depart": "2027-01-06",
+      "materiel": [
+        "PC portable",
+        "Écran",
+        "Badge"
+      ],
+      "commentaire": null,
+      "historique": [
+        {
+          "statut": "DEMANDE_CREEE",
+          "role": "RH",
+          "commentaire": null,
+          "date": "2026-10-28 09:00:00"
+        },
+        {
+          "statut": "VERIFICATION_IT",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-29 11:00:00"
+        },
+        {
+          "statut": "MATERIEL_OK",
+          "role": "IT",
+          "commentaire": null,
+          "date": "2026-10-30 13:00:00"
+        },
+        {
+          "statut": "COMPTE_CREE",
+          "role": "IT",
+          "commentaire": "Comptes AD, messagerie, VPN et ERP créés.",
+          "date": "2026-10-31 15:00:00"
+        },
+        {
+          "statut": "MANAGER_INFORME",
+          "role": "MANAGER",
+          "commentaire": "Accueil prévu à 9h, poste préparé.",
+          "date": "2026-11-01 17:00:00"
+        },
+        {
+          "statut": "DEPART_DECLARE",
+          "role": "RH",
+          "commentaire": "Fin de contrat.",
+          "date": "2026-11-02 19:00:00"
+        },
+        {
+          "statut": "EN_SUIVI_MAIL",
+          "role": "IT",
+          "commentaire": "Mails redirigés vers le manager pendant 30 jours.",
+          "date": "2026-11-03 21:00:00"
+        },
+        {
+          "statut": "RAPPEL_ENVOYE",
+          "role": "IT",
+          "commentaire": "Rappel : PC portable et badge à restituer.",
+          "date": "2026-11-04 23:00:00"
+        },
+        {
+          "statut": "FERME",
+          "role": "IT",
+          "commentaire": "Matériel restitué, comptes supprimés.",
+          "date": "2026-11-06 01:00:00"
+        }
+      ],
+      "acces": [
+        {
+          "id": 101,
+          "type": "AD",
+          "etat": "SUPPRIME",
+          "identifiant": "pierre.laurent",
+          "date": "2026-11-06 01:00:00"
+        },
+        {
+          "id": 102,
+          "type": "MAIL",
+          "etat": "SUPPRIME",
+          "identifiant": "pierre.laurent@flaktgroup.example",
+          "date": "2026-11-06 01:00:00"
+        },
+        {
+          "id": 103,
+          "type": "VPN",
+          "etat": "SUPPRIME",
+          "identifiant": "pierre.laurent-vpn",
+          "date": "2026-11-06 01:00:00"
+        },
+        {
+          "id": 104,
+          "type": "ERP",
+          "etat": "SUPPRIME",
+          "identifiant": "pierre.laurent-erp",
+          "date": "2026-11-06 01:00:00"
+        }
+      ],
+      "created_at": "2026-10-28 09:00:00",
+      "updated_at": "2026-11-06 01:00:00"
+    }
+  ],
+  "error": null
+}

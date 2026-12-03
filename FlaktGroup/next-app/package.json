@@ -1,0 +1,22 @@
+{
+  "name": "flakt-lifecycle-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FläktGroup - Jour 1 → Dernier jour : cycle de vie collaborateur (Nuit de l'Info 2026)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^15.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.4.0"
+  }
+}
