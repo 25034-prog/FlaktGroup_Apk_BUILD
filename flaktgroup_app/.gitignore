@@ -1,0 +1,17 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.metadata
+# Fichiers générés par `flutter create` sur la machine locale
+android/local.properties
+android/.gradle/
+android/app/debug/
+android/app/profile/
+android/app/release/

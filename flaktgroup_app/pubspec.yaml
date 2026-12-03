@@ -1,0 +1,23 @@
+name: flaktgroup_app
+description: "FläktGroup – Jour 1 → Dernier jour : cycle de vie complet d'un collaborateur (Nuit de l'Info 2026)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.2.0
+  intl: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
