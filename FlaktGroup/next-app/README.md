@@ -1,8 +1,7 @@
 # FläktGroup · Jour 1 → Dernier jour — version Next.js
 
-Même application que la version Flutter (dossier parent), réécrite en **Next.js + React + TypeScript**.
-Trois rôles (RH, IT, Manager), 10 statuts, une machine à états unique, et la même API REST PHP/MySQL
-(contrat inchangé : voir `../API_CONTRACT.md`).
+Application **Next.js + React + TypeScript** : trois rôles (RH, IT, Manager) + espace employé,
+10 statuts et une machine à états unique. Les données sont enregistrées dans le navigateur.
 
 ## Lancer (le plus simple)
 
@@ -27,8 +26,8 @@ NEXT_PUBLIC_USE_MOCK=false
 NEXT_PUBLIC_API_URL=http://localhost/abou/api/index.php
 ```
 
-Relancer `npm run dev`. Le PHP doit envoyer les en-têtes **CORS** (voir `../API_CONTRACT.md`),
-car l'application tourne sur le port 3000 et l'API sur le port 80.
+Relancer `npm run dev`. L'API doit autoriser les requêtes **CORS**,
+car l'application tourne sur le port 3000.
 
 ## Servir depuis WAMP (sans Node le jour de la démo)
 
