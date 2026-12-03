@@ -1,0 +1,16 @@
+{
+  "name": "flakt-onboarding",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FläktGroup – Parcours d'arrivée « Jour 1 → Dernier jour » : Tâche 1 (demande de compte RH, vérification matériel IT, pauses/investissements, création du compte).",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"tests/**/*.test.js\"",
+    "db:reset": "node -e \"for (const f of ['data/flakt.db','data/flakt.db-wal','data/flakt.db-shm']) require('fs').rmSync(f,{force:true})\" && echo Base supprimée : elle sera recréée avec les données de démonstration au prochain démarrage."
+  },
+  "license": "UNLICENSED"
+}
