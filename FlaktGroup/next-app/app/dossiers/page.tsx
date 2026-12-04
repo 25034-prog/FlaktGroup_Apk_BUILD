@@ -6,7 +6,7 @@ import { useEffect, type ReactNode } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { DossiersTable } from '@/components/DossiersTable';
 import { BarreChargement, Chargement, EmptyState, ErrorBanner, ErrorView } from '@/components/Etats';
-import { Compteurs, FiltreBar } from '@/components/FiltreBar';
+import { FiltreBar } from '@/components/FiltreBar';
 import { Icone } from '@/components/Icone';
 import { RequireRole } from '@/components/RequireRole';
 import { useDossiers } from '@/context/DossiersContext';
@@ -81,7 +81,6 @@ function TableauDeBord({ role }: { role: Role }) {
     >
       {p.chargement && p.dossiers.length > 0 && <BarreChargement />}
       {p.erreur && p.dossiers.length > 0 && <ErrorBanner erreur={p.erreur} onRetry={charger} />}
-      <Compteurs role={role} />
       <div className="panneau">
         <FiltreBar role={role} />
         {contenu}

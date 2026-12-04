@@ -112,6 +112,20 @@ export function AppShell({ titre, sousTitre, retour, actions, avant, children }:
           <MenuMobile liens={liens} />
         </header>
 
+        {/* Barre du haut : titre de la page et boutons (même teinte que le menu latéral) */}
+        <header className="barre-haut">
+          <div className="page-entete">
+            <div className="page-entete-gauche">
+              {avant}
+              <div>
+                <h1>{titre}</h1>
+                {sousTitre && <div className="page-sous-titre">{sousTitre}</div>}
+              </div>
+            </div>
+            {actions && <div className="page-actions">{actions}</div>}
+          </div>
+        </header>
+
         <main className="contenu">
           {utilisateur?.mdpTemporaire && chemin !== '/compte' && (
             <div className="bandeau-info" role="status">
@@ -128,16 +142,6 @@ export function AppShell({ titre, sousTitre, retour, actions, avant, children }:
               {retour.libelle}
             </Link>
           )}
-          <div className="page-entete">
-            <div className="page-entete-gauche">
-              {avant}
-              <div>
-                <h1>{titre}</h1>
-                {sousTitre && <div className="page-sous-titre">{sousTitre}</div>}
-              </div>
-            </div>
-            {actions && <div className="page-actions">{actions}</div>}
-          </div>
           {children}
         </main>
       </div>
