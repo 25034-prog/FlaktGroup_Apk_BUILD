@@ -1629,3 +1629,9 @@ h3 {
 .texte-libre {
   white-space: pre-line;
 }
+
+/* Masque l'œil natif de Edge : on garde seulement notre bouton « afficher le mot de passe » */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
