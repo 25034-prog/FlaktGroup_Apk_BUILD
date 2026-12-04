@@ -23,7 +23,7 @@ export const config = {
    */
   emailjs: {
     serviceId: process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || 'service_nyq09o7',
-    templateId: process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || '',
-    publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || '',
+    templateId: process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || 'template_jzqvf3a',
+    publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || 'HsLCkiY-XLKruF_Js',
   },
 };
