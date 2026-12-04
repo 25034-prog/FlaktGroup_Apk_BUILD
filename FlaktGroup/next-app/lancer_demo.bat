@@ -23,7 +23,7 @@ if errorlevel 1 (
 
 for /f "delims=" %%v in ('node -v') do echo Node.js %%v detecte.
 
-if not exist "node_modules\@neondatabase\serverless" (
+if not exist "node_modules\next" (
   echo.
   echo === Installation des dependances - environ 200 Mo, une seule fois ===
   call npm install
@@ -33,6 +33,14 @@ if not exist "node_modules\@neondatabase\serverless" (
     pause
     exit /b 1
   )
+)
+
+rem Module de la base de donnees : utile seulement en mode base, on continue meme s'il manque.
+if not exist "node_modules\@neondatabase\serverless" (
+  echo.
+  echo === Ajout du module base de donnees ^(petit telechargement^) ===
+  call npm install @neondatabase/serverless --no-save --no-audit --no-fund
+  if errorlevel 1 echo [INFO] Module non installe : le mode demo fonctionne quand meme.
 )
 
 if not exist ".env.local" (

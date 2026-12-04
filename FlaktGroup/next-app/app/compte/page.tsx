@@ -192,8 +192,10 @@ function Compte() {
                   type="email"
                   value={nouvelEmail}
                   onChange={(e) => setNouvelEmail(e.target.value)}
-                  autoComplete="email"
-                  placeholder={utilisateur.email}
+                  // « off » : le navigateur ne doit pas pré-remplir avec un identifiant enregistré (ex. celui des RH)
+                  autoComplete="off"
+                  name="nouvel-email"
+                  placeholder="nouvelle.adresse@exemple.com"
                 />
               </div>
             </label>
@@ -201,7 +203,8 @@ function Compte() {
               label="Mot de passe actuel (pour confirmer)"
               valeur={mdpEmail}
               onChange={setMdpEmail}
-              autoComplete="current-password"
+              // « new-password » empêche le navigateur d'insérer un mot de passe enregistré pour ce site
+              autoComplete="new-password"
             />
             {erreurEmail && (
               <div className="alerte-erreur" role="alert">

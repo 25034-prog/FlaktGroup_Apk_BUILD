@@ -1624,3 +1624,8 @@ h3 {
   border-color: var(--bord);
   border-top-color: var(--primaire);
 }
+
+/* Texte saisi à la main (matériels) */
+.texte-libre {
+  white-space: pre-line;
+}

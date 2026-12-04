@@ -1,6 +1,6 @@
 'use client';
 
-// Formulaire RH : nouveau membre (nom, prénom, email, date d'arrivée).
+// Formulaire RH : nouveau membre (identité, profession, matériels nécessaires pour l'IT).
 // À la création, un compte est ouvert pour l'employé : il pourra se connecter à son Espace employé.
 import Link from 'next/link';
 import { useState, type FormEvent, type ReactElement } from 'react';
@@ -23,10 +23,17 @@ export default function PageNouveauMembre() {
   return <RequireRole>{(role) => <Formulaire role={role} />}</RequireRole>;
 }
 
-type Champs = 'prenom' | 'nom' | 'email' | 'dateArrivee';
+type Champs = 'prenom' | 'nom' | 'email' | 'dateArrivee' | 'poste' | 'materiel';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const VIDE = { prenom: '', nom: '', email: '', dateArrivee: '' };
+const VIDE = {
+  prenom: '',
+  nom: '',
+  email: '',
+  dateArrivee: '',
+  poste: '',
+  materiel: '',
+};
 const RETOUR = { href: '/dossiers', libelle: 'Tous les dossiers' };
 
 function Formulaire({ role }: { role: Role }) {
@@ -154,6 +161,8 @@ function Formulaire({ role }: { role: Role }) {
     else if (!EMAIL.test(v.email.trim())) err.email = "Format d'email invalide.";
     if (!v.dateArrivee) err.dateArrivee = "La date d'arrivée est obligatoire.";
     else if (v.dateArrivee < aujourdhui) err.dateArrivee = 'La date ne peut pas être passée.';
+    if (!v.poste.trim()) err.poste = 'La profession est obligatoire.';
+    if (!v.materiel.trim()) err.materiel = 'Indiquez les matériels nécessaires.';
     setErreurs(err);
     return Object.keys(err).length === 0;
   };
@@ -170,6 +179,8 @@ function Formulaire({ role }: { role: Role }) {
           nom: v.nom.trim(),
           email: v.email.trim().toLowerCase(),
           dateArrivee: v.dateArrivee,
+          poste: v.poste.trim(),
+          materiel: [v.materiel.trim()],
         },
         role,
       );
@@ -217,6 +228,25 @@ function Formulaire({ role }: { role: Role }) {
             <input type="date" min={aujourdhui} value={v.dateArrivee} onChange={maj('dateArrivee')} />,
           )}
         </div>
+
+        <div className="grille2">
+          {champ(
+            'poste',
+            'Profession',
+            <input value={v.poste} onChange={maj('poste')} placeholder="Ex. Technicien de maintenance" autoComplete="off" />,
+          )}
+          <div />
+        </div>
+        {champ(
+          'materiel',
+          'Matériels nécessaires',
+          <textarea
+            rows={3}
+            value={v.materiel}
+            onChange={maj('materiel')}
+            placeholder="Ex. PC portable, écran, téléphone…"
+          />,
+        )}
 
         {erreurServeur && (
           <div className="alerte-erreur" role="alert">

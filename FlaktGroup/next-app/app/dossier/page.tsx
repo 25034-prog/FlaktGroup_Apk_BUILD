@@ -9,7 +9,7 @@ import { ActionPanel } from '@/components/ActionPanel';
 import { AppShell } from '@/components/AppShell';
 import { BarreChargement, Chargement, ErrorBanner, ErrorView } from '@/components/Etats';
 import { Icone } from '@/components/Icone';
-import { Informations, Panneau } from '@/components/Panneau';
+import { Informations, MaterielDemande, Panneau } from '@/components/Panneau';
 import { LifecycleStepper } from '@/components/LifecycleStepper';
 import { RequireRole } from '@/components/RequireRole';
 import { StatutBadge } from '@/components/StatutBadge';
@@ -113,6 +113,9 @@ function Detail({ role }: { role: Role }) {
         <div className="colonne">
           <Panneau titre="Progression">
             <LifecycleStepper dossier={dossier} />
+          </Panneau>
+          <Panneau titre="Profession et matériels">
+            <MaterielDemande dossier={dossier} />
           </Panneau>
           <Panneau titre="Actions" droite={<span className="etiquette">Rôle : {ROLE_INFO[role].libelle}</span>}>
             <ActionPanel dossier={dossier} role={role} />

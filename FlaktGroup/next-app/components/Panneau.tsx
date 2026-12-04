@@ -15,6 +15,22 @@ export function Panneau({ titre, children, droite }: { titre: string; children: 
   );
 }
 
+/** Profession et matériels demandés par les RH, mis en avant pour la vérification IT. */
+export function MaterielDemande({ dossier }: { dossier: Dossier }) {
+  return (
+    <dl className="infos-liste">
+      <div className="infos-ligne">
+        <dt>Profession</dt>
+        <dd>{dossier.poste || '—'}</dd>
+      </div>
+      <div className="infos-ligne">
+        <dt>Matériels nécessaires</dt>
+        <dd className="texte-libre">{dossier.materiel.length ? dossier.materiel.join(', ') : '—'}</dd>
+      </div>
+    </dl>
+  );
+}
+
 /** Liste « libellé : valeur » des informations d'un dossier. */
 export function Informations({ dossier, sansNote = false }: { dossier: Dossier; sansNote?: boolean }) {
   const lignes: [string, string][] = [
