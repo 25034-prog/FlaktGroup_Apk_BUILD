@@ -57,7 +57,7 @@ export const TRANSITIONS: Transition[] = [
     icone: 'cle', champs: [],
   },
   {
-    de: 'COMPTE_CREE', vers: 'MANAGER_INFORME', roles: ['IT', 'MANAGER'],
+    de: 'COMPTE_CREE', vers: 'MANAGER_INFORME', roles: ['MANAGER'], // seul le manager confirme
     libelle: 'Confirmer : manager informé',
     description: "Le manager a reçu les accès et prépare l'accueil.",
     icone: 'mail', champs: [],
