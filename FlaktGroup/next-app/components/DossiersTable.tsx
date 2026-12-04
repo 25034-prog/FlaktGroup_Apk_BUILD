@@ -52,6 +52,11 @@ export function DossiersTable({ dossiers, role }: { dossiers: Dossier[]; role: R
                     <div>
                       <div className="personne-nom">{nomComplet(d)}</div>
                       <div className="personne-email">{d.email || '—'}</div>
+                      {d.demandeDepart && d.statut === 'MANAGER_INFORME' && (
+                        <div className="a-traiter">
+                          <span className="a-traiter-point" /> Départ demandé
+                        </div>
+                      )}
                     </div>
                   </div>
                 </td>

@@ -14,6 +14,8 @@ export interface ApiService {
   creerDossier(demande: DemandeArrivee, role: Role): Promise<Dossier>;
   /** Crée le dossier + le compte employé, renvoie les identifiants temporaires. */
   creerMembre(demande: DemandeArrivee, role: Role): Promise<{ dossier: Dossier; identifiants: Identifiants }>;
+  /** Employé : demande de départ (date souhaitée + motif), ou annulation si date = null. */
+  demanderDepart(id: number, date: string | null, motif: string | null): Promise<Dossier>;
   /** POST ?action=etape */
   changerEtape(id: number, cible: Statut, role: Role, params?: ParametresEtape): Promise<Dossier>;
   /** POST ?action=supprimer (RH uniquement) */

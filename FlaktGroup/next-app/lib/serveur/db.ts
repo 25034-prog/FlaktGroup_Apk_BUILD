@@ -76,6 +76,10 @@ export function initialiser(): Promise<void> {
         dossier_id INT NULL REFERENCES dossiers(id) ON DELETE CASCADE,
         mdp_temporaire BOOLEAN NOT NULL DEFAULT false
       )`;
+      // Demande de départ faite par l'employé (ajoutée après la première version)
+      await q`ALTER TABLE dossiers ADD COLUMN IF NOT EXISTS depart_demande_date DATE NULL`;
+      await q`ALTER TABLE dossiers ADD COLUMN IF NOT EXISTS depart_demande_motif TEXT NULL`;
+      await q`ALTER TABLE dossiers ADD COLUMN IF NOT EXISTS depart_demande_le TIMESTAMPTZ NULL`;
       const n = await q`SELECT COUNT(*)::int AS n FROM comptes`;
       if (Number(n[0]?.n ?? 0) === 0) {
         for (const c of COMPTES_INITIAUX) {

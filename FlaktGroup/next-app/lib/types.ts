@@ -36,6 +36,14 @@ export interface Acces {
   date: string | null;
 }
 
+export interface DemandeDepart {
+  /** Date de départ souhaitée "YYYY-MM-DD" */
+  date: string;
+  motif: string | null;
+  /** Date de la demande */
+  le: string | null;
+}
+
 export interface Dossier {
   id: number;
   nom: string;
@@ -51,6 +59,8 @@ export interface Dossier {
   dateDepart: string | null;
   materiel: string[];
   commentaire: string | null;
+  /** Départ demandé par l'employé (en attente de validation RH / Manager). */
+  demandeDepart: DemandeDepart | null;
   historique: Evenement[];
   acces: Acces[];
   createdAt: string | null;

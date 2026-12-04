@@ -100,6 +100,7 @@ export class MockApi implements ApiService {
       dateArrivee: demande.dateArrivee,
       materiel: demande.materiel ?? [],
       commentaire: demande.commentaire ?? null,
+      demandeDepart: null,
       statut: 'DEMANDE_CREEE',
       dateDepart: null,
       historique: [
@@ -141,11 +142,30 @@ export class MockApi implements ApiService {
       ...actuel,
       statut: cible,
       dateDepart: p.dateDepart ?? actuel.dateDepart,
+      demandeDepart: cible === 'DEPART_DECLARE' ? null : (actuel.demandeDepart ?? null),
       updatedAt: maintenant,
       historique: [
         ...actuel.historique,
         { statut: cible, role, auteur: null, commentaire: p.commentaire ?? null, date: maintenant },
       ],
+    };
+    this.remplacer(maj);
+    return maj;
+  }
+
+  async demanderDepart(id: number, date: string | null, motif: string | null): Promise<Dossier> {
+    await attendre();
+    const actuel = this.trouver(id);
+    if (date) {
+      if (actuel.statut !== 'MANAGER_INFORME') {
+        throw ApiError.validation('Une demande de départ est possible seulement quand votre arrivée est terminée.');
+      }
+      if (date < maintenantSQL().slice(0, 10)) throw ApiError.validation('La date ne peut pas être passée.');
+    }
+    const maj: Dossier = {
+      ...actuel,
+      demandeDepart: date ? { date, motif: motif?.trim() || null, le: maintenantSQL() } : null,
+      updatedAt: maintenantSQL(),
     };
     this.remplacer(maj);
     return maj;

@@ -17,6 +17,7 @@ import { SuppressionMembre } from '@/components/SuppressionMembre';
 import { Timeline } from '@/components/Timeline';
 import { useDossiers } from '@/context/DossiersContext';
 import { ApiError, versApiError } from '@/lib/api';
+import { formatJour } from '@/lib/dates';
 import { initiales, nomComplet, posteService } from '@/lib/normalisation';
 import { couleurStatut, ROLE_INFO } from '@/lib/referentiel';
 import type { Role } from '@/lib/types';
@@ -109,6 +110,16 @@ function Detail({ role }: { role: Role }) {
       )}
       {chargement && <BarreChargement />}
       {erreur && <ErrorBanner erreur={erreur} onRetry={rafraichir} />}
+      {dossier.demandeDepart && dossier.statut === 'MANAGER_INFORME' && (
+        <div className="bandeau-info">
+          <Icone nom="deconnexion" taille={18} />
+          <span>
+            <strong>{dossier.prenom} a demandé son départ</strong> pour le {formatJour(dossier.demandeDepart.date)}
+            {dossier.demandeDepart.motif ? ` — « ${dossier.demandeDepart.motif} »` : ''}. Les RH ou le Manager
+            le valident avec « Déclarer le départ ».
+          </span>
+        </div>
+      )}
       <div className="detail-grille">
         <div className="colonne">
           <Panneau titre="Progression">

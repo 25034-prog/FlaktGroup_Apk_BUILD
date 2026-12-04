@@ -9,6 +9,7 @@
 //   POST /api?action=etape            { id, statut_cible, commentaire?, date_depart?, materiel_restitue? }
 //   GET  /api?action=acces&id=12   |   POST /api?action=acces { id, type, etat }
 //   POST /api?action=supprimer        { id }
+//   POST /api?action=demande-depart   { date, motif? } | { annuler: true }   (employé)
 //
 // Toutes les actions sauf « connexion » exigent l'en-tête  Authorization: Bearer <jeton>.
 // Le rôle utilisé est TOUJOURS celui du compte en base (jamais celui envoyé par le navigateur).
@@ -91,6 +92,9 @@ async function chargerDossiers(id: number | null = null): Promise<Ligne[]> {
            to_char(date_arrivee, 'YYYY-MM-DD') AS date_arrivee,
            to_char(date_depart, 'YYYY-MM-DD') AS date_depart,
            materiel, commentaire,
+           to_char(depart_demande_date, 'YYYY-MM-DD') AS depart_demande_date,
+           depart_demande_motif,
+           to_char(depart_demande_le, 'YYYY-MM-DD HH24:MI:SS') AS depart_demande_le,
            to_char(created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at,
            to_char(updated_at, 'YYYY-MM-DD HH24:MI:SS') AS updated_at
     FROM dossiers
@@ -223,7 +227,10 @@ async function actionEtape(compte: Ligne, c: Ligne) {
   const q = sql();
   const maj = await q`
     UPDATE dossiers
-    SET statut = ${cible}, date_depart = COALESCE(${dateDepart}::date, date_depart), updated_at = now()
+    SET statut = ${cible}, date_depart = COALESCE(${dateDepart}::date, date_depart), updated_at = now(),
+        depart_demande_date = CASE WHEN ${cible}::text = 'DEPART_DECLARE' THEN NULL ELSE depart_demande_date END,
+        depart_demande_motif = CASE WHEN ${cible}::text = 'DEPART_DECLARE' THEN NULL ELSE depart_demande_motif END,
+        depart_demande_le = CASE WHEN ${cible}::text = 'DEPART_DECLARE' THEN NULL ELSE depart_demande_le END
     WHERE id = ${id} AND statut = ${actuel}
     RETURNING id`;
   if (!maj.length) echec(409, 'TRANSITION_INVALIDE', 'Le dossier a été modifié entre-temps. Rechargez-le.');
@@ -252,6 +259,29 @@ async function actionAcces(compte: Ligne, req: NextRequest, methode: string, c: 
     ON CONFLICT (dossier_id, type) DO UPDATE SET etat = EXCLUDED.etat, "date" = now()`;
   await q`UPDATE dossiers SET updated_at = now() WHERE id = ${id}`;
   return (await dossier(id)).acces;
+}
+
+/** L'employé demande (ou annule) son départ ; les RH / le Manager le déclarent ensuite. */
+async function actionDemandeDepart(compte: Ligne, c: Ligne) {
+  exigerRole(compte, ['EMPLOYE'], 'Seul l’employé peut demander son départ.');
+  const id = Number(compte.dossier_id ?? 0);
+  const d = await dossier(id);
+  const q = sql();
+  if (c.annuler === true) {
+    await q`UPDATE dossiers SET depart_demande_date = NULL, depart_demande_motif = NULL, depart_demande_le = NULL,
+            updated_at = now() WHERE id = ${id}`;
+    return dossier(id);
+  }
+  if (d.statut !== 'MANAGER_INFORME') {
+    echec(409, 'TRANSITION_INVALIDE', 'Une demande de départ est possible seulement quand votre arrivée est terminée.');
+  }
+  const date = texte(c, 'date');
+  if (!JOUR.test(date)) echec(400, 'VALIDATION', 'La date de départ souhaitée est obligatoire.');
+  if (date < new Date().toISOString().slice(0, 10)) echec(400, 'VALIDATION', 'La date ne peut pas être passée.');
+  const motif = texte(c, 'motif') || null;
+  await q`UPDATE dossiers SET depart_demande_date = ${date}::date, depart_demande_motif = ${motif},
+          depart_demande_le = now(), updated_at = now() WHERE id = ${id}`;
+  return dossier(id);
 }
 
 async function actionSupprimer(compte: Ligne, c: Ligne) {
@@ -294,6 +324,8 @@ async function traiter(req: NextRequest, methode: 'GET' | 'POST') {
         return ok(await actionAcces(compte, req, methode, corps));
       case 'supprimer':
         return ok(await actionSupprimer(compte, corps));
+      case 'demande-depart':
+        return ok(await actionDemandeDepart(compte, corps));
       default:
         return echec(400, 'VALIDATION', 'Action inconnue.');
     }

@@ -22,7 +22,8 @@ export function ActionDialog({ dossier, transition: t, onAnnuler, onValider }: P
   const besoinRestitution = t.champs.includes('materielRestitue');
 
   const [commentaire, setCommentaire] = useState('');
-  const [dateDepart, setDateDepart] = useState('');
+  // pré-remplie avec la date souhaitée par l'employé, s'il a demandé son départ
+  const [dateDepart, setDateDepart] = useState(dossier.demandeDepart?.date ?? '');
   const [restitue, setRestitue] = useState(false);
   const [erreurs, setErreurs] = useState<{ commentaire?: string; date?: string }>({});
 

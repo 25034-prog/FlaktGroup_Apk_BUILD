@@ -58,6 +58,8 @@ interface DossiersCtx {
   rafraichirDossier: (id: number) => Promise<Dossier>;
   creer: (d: DemandeArrivee, role: Role) => Promise<{ dossier: Dossier; identifiants: Identifiants }>;
   supprimer: (d: Dossier, role: Role) => Promise<void>;
+  /** Employé : demande son départ (date + motif) ou l'annule (date = null). */
+  demanderDepart: (id: number, date: string | null, motif: string | null) => Promise<Dossier>;
   executer: (d: Dossier, t: Transition, role: Role, p: ParametresEtape) => Promise<ResultatAction>;
   actionEnCours: (id: number) => boolean;
   parId: (id: number) => Dossier | undefined;
@@ -127,6 +129,15 @@ export function DossiersProvider({ children }: { children: ReactNode }) {
     await api.supprimerDossier(d.id, role);
     setDossiers((prev) => prev.filter((x) => x.id !== d.id));
   }, []);
+
+  const demanderDepart = useCallback(
+    async (id: number, date: string | null, motif: string | null) => {
+      const d = await api.demanderDepart(id, date, motif);
+      remplacer(d);
+      return d;
+    },
+    [remplacer],
+  );
 
   /** Appelle ?action=acces aux étapes qui touchent les comptes. */
   const synchroniserAcces = useCallback(async (d: Dossier, vers: Statut, role: Role) => {
@@ -215,6 +226,7 @@ export function DossiersProvider({ children }: { children: ReactNode }) {
         rafraichirDossier,
         creer,
         supprimer,
+        demanderDepart,
         executer,
         actionEnCours,
         parId,

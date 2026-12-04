@@ -99,6 +99,7 @@ export function normaliserDossier(b: Brut): Dossier {
   const historique = toObjList(b.historique)
     .map(normaliserEvenement)
     .sort((a, c) => (a.date ?? '').localeCompare(c.date ?? ''));
+  const dd: Brut = estObjet(b.demandeDepart) ? b.demandeDepart : {};
   return {
     id: toInt(b.id),
     nom: toStr(b.nom),
@@ -112,6 +113,13 @@ export function normaliserDossier(b: Brut): Dossier {
     dateDepart: toStrOrNull(b.date_depart ?? b.dateDepart),
     materiel: toStringList(b.materiel),
     commentaire: toStrOrNull(b.commentaire),
+    demandeDepart: toStrOrNull(b.depart_demande_date ?? dd.date)
+      ? {
+          date: toStr(b.depart_demande_date ?? dd.date),
+          motif: toStrOrNull(b.depart_demande_motif ?? dd.motif),
+          le: toStrOrNull(b.depart_demande_le ?? dd.le),
+        }
+      : null,
     historique,
     acces: toObjList(b.acces).map(normaliserAcces),
     createdAt: toStrOrNull(b.created_at ?? b.createdAt),

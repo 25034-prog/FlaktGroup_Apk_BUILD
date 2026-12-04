@@ -82,6 +82,11 @@ export class HttpApi implements ApiService {
     return this.dossierOuRechargement(data, id);
   }
 
+  async demanderDepart(id: number, date: string | null, motif: string | null): Promise<Dossier> {
+    const data = await this.post('demande-depart', date ? { id, date, motif } : { id, annuler: true });
+    return this.dossierOuRechargement(data);
+  }
+
   async supprimerDossier(id: number, role: Role): Promise<void> {
     await this.post('supprimer', { id, role }, role);
   }
