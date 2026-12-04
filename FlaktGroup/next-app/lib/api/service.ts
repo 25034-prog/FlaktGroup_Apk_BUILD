@@ -16,10 +16,8 @@ export interface ApiService {
   creerMembre(demande: DemandeArrivee, role: Role): Promise<{ dossier: Dossier; identifiants: Identifiants }>;
   /** Employé : demande de départ (date souhaitée + motif), ou annulation si date = null. */
   demanderDepart(id: number, date: string | null, motif: string | null): Promise<Dossier>;
-  /** RH : identifiants de l'employé (mot de passe null s'il a choisi le sien). */
+  /** RH : identifiants de l'employé avec le mot de passe généré à la création. */
   getIdentifiants(id: number, role: Role): Promise<IdentifiantsEmploye>;
-  /** RH : génère un nouveau mot de passe temporaire. */
-  reinitialiserMdp(id: number, role: Role): Promise<IdentifiantsEmploye>;
   /** POST ?action=etape */
   changerEtape(id: number, cible: Statut, role: Role, params?: ParametresEtape): Promise<Dossier>;
   /** POST ?action=supprimer (RH uniquement) */

@@ -86,10 +86,6 @@ export class HttpApi implements ApiService {
     return this.identifiantsDepuis(await this.get('identifiants', { id: String(id) }));
   }
 
-  async reinitialiserMdp(id: number, role: Role): Promise<IdentifiantsEmploye> {
-    return this.identifiantsDepuis(await this.post('reinitialiser-mdp', { id }, role));
-  }
-
   private identifiantsDepuis(data: unknown): IdentifiantsEmploye {
     const b: Record<string, unknown> = estObjet(data) ? data : {};
     return {

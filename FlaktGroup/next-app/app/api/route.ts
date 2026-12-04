@@ -10,7 +10,6 @@
 //   GET  /api?action=acces&id=12   |   POST /api?action=acces { id, type, etat }
 //   POST /api?action=supprimer        { id }
 //   GET  /api?action=identifiants&id=12                             → { email, motDePasse | null }   (RH)
-//   POST /api?action=reinitialiser-mdp { id }                       → { email, motDePasse }          (RH)
 //   POST /api?action=demande-depart   { date, motif? } | { annuler: true }   (employé)
 //
 // Toutes les actions sauf « connexion » exigent l'en-tête  Authorization: Bearer <jeton>.
@@ -172,9 +171,8 @@ async function actionChangerMdp(compte: Ligne, c: Ligne) {
   const regle = regleMotDePasse(nouveau);
   if (regle) echec(400, 'VALIDATION', regle);
   if (nouveau === actuel) echec(400, 'VALIDATION', "Le nouveau mot de passe doit être différent de l'actuel.");
-  // l'employé a choisi son mot de passe : on efface la copie du mot de passe temporaire
-  await sql()`UPDATE comptes SET hash = ${hasherMdp(nouveau)}, mdp_temporaire = false, mdp_initial = NULL
-              WHERE email = ${compte.email}`;
+  // le mot de passe initial (mdp_initial) reste conservé pour les RH
+  await sql()`UPDATE comptes SET hash = ${hasherMdp(nouveau)}, mdp_temporaire = false WHERE email = ${compte.email}`;
   return { compte: comptePublic({ ...compte, mdp_temporaire: false }) };
 }
 
@@ -277,7 +275,7 @@ async function actionAcces(compte: Ligne, req: NextRequest, methode: string, c: 
   return (await dossier(id)).acces;
 }
 
-/** RH : identifiants de l'employé d'un dossier (le mot de passe n'est visible que s'il est encore temporaire). */
+/** RH : identifiants de l'employé d'un dossier, avec le mot de passe généré à la création. */
 async function actionIdentifiants(compte: Ligne, req: NextRequest) {
   exigerRole(compte, [CREATEUR], 'Seuls les RH peuvent consulter les identifiants.');
   const id = Number(req.nextUrl.searchParams.get('id') ?? 0);
@@ -285,20 +283,9 @@ async function actionIdentifiants(compte: Ligne, req: NextRequest) {
   if (!c) echec(404, 'INTROUVABLE', "Aucun compte employé n'est lié à ce dossier.");
   return {
     email: c.email,
-    motDePasse: c.mdp_temporaire ? (c.mdp_initial ?? null) : null,
+    motDePasse: c.mdp_initial ?? null,
     temporaire: Boolean(c.mdp_temporaire),
   };
-}
-
-/** RH : nouveau mot de passe temporaire pour un employé (mot de passe perdu). */
-async function actionReinitialiserMdp(compte: Ligne, c: Ligne) {
-  exigerRole(compte, [CREATEUR], 'Seuls les RH peuvent réinitialiser un mot de passe.');
-  const id = Number(c.id ?? 0);
-  const motDePasse = motDePasseTemporaire();
-  const r = await sql()`UPDATE comptes SET hash = ${hasherMdp(motDePasse)}, mdp_temporaire = true, mdp_initial = ${motDePasse}
-                        WHERE role = 'EMPLOYE' AND dossier_id = ${id} RETURNING email`;
-  if (!r.length) echec(404, 'INTROUVABLE', "Aucun compte employé n'est lié à ce dossier.");
-  return { email: r[0].email, motDePasse, temporaire: true };
 }
 
 /** L'employé demande (ou annule) son départ ; les RH / le Manager le déclarent ensuite. */
@@ -366,8 +353,6 @@ async function traiter(req: NextRequest, methode: 'GET' | 'POST') {
         return ok(await actionSupprimer(compte, corps));
       case 'identifiants':
         return ok(await actionIdentifiants(compte, req));
-      case 'reinitialiser-mdp':
-        return ok(await actionReinitialiserMdp(compte, corps));
       case 'demande-depart':
         return ok(await actionDemandeDepart(compte, corps));
       default:

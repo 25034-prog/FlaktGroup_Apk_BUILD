@@ -5,7 +5,6 @@ import {
   creerCompteEmploye,
   emailDisponible,
   identifiantsEmploye,
-  reinitialiserMdpEmploye,
   supprimerCompteEmploye,
   type Identifiants,
   type IdentifiantsEmploye,
@@ -166,11 +165,6 @@ export class MockApi implements ApiService {
     const r = await identifiantsEmploye(id);
     if (!r) throw ApiError.depuisHttp(404, 'INTROUVABLE', "Aucun compte employé n'est lié à ce dossier.");
     return r;
-  }
-
-  async reinitialiserMdp(id: number, role: Role): Promise<IdentifiantsEmploye> {
-    if (role !== CREATEUR) throw ApiError.validation('Seuls les RH peuvent réinitialiser un mot de passe.');
-    return reinitialiserMdpEmploye(id);
   }
 
   async demanderDepart(id: number, date: string | null, motif: string | null): Promise<Dossier> {
