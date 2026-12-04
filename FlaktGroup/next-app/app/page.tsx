@@ -90,7 +90,6 @@ export default function Connexion() {
           {envoi ? <span className="spinner spinner-petit" aria-hidden /> : <Icone nom="connexion" taille={18} />}
           {envoi ? 'Connexion…' : 'Se connecter'}
         </button>
-        <p className="connexion-aide">Identifiants oubliés ? Contactez le service RH.</p>
       </form>
     </main>
   );
