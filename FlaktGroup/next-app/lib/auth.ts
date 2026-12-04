@@ -17,6 +17,8 @@ export interface Compte {
   dossierId?: number;
   /** true tant que l'employé n'a pas remplacé le mot de passe donné par les RH. */
   mdpTemporaire?: boolean;
+  /** Mot de passe généré par les RH, conservé pour eux tant qu'il reste temporaire (mode navigateur). */
+  mdpInitial?: string;
 }
 
 export interface Identifiants {
@@ -138,10 +140,34 @@ export async function creerCompteEmploye(d: { id: number; prenom: string; nom: s
     role: 'EMPLOYE',
     dossierId: d.id,
     mdpTemporaire: true,
+    mdpInitial: motDePasse,
     hash: await hasher(email, motDePasse),
   });
   ecrire(comptes);
   return { email, motDePasse };
+}
+
+/** Identifiants d'un employé vus par les RH (mot de passe = null s'il a choisi le sien). */
+export interface IdentifiantsEmploye {
+  email: string;
+  motDePasse: string | null;
+}
+
+export async function identifiantsEmploye(dossierId: number): Promise<IdentifiantsEmploye | null> {
+  const c = (await chargerComptes()).find((x) => x.role === 'EMPLOYE' && x.dossierId === dossierId);
+  if (!c) return null;
+  return { email: c.email, motDePasse: c.mdpTemporaire ? (c.mdpInitial ?? null) : null };
+}
+
+/** Les RH génèrent un nouveau mot de passe temporaire (mot de passe perdu). */
+export async function reinitialiserMdpEmploye(dossierId: number): Promise<IdentifiantsEmploye> {
+  const comptes = await chargerComptes();
+  const c = comptes.find((x) => x.role === 'EMPLOYE' && x.dossierId === dossierId);
+  if (!c) throw new Error("Aucun compte employé n'est lié à ce dossier.");
+  const motDePasse = motDePasseAleatoire();
+  const maj: Compte = { ...c, mdpTemporaire: true, mdpInitial: motDePasse, hash: await hasher(c.email, motDePasse) };
+  ecrire(comptes.map((x) => (x.email === c.email ? maj : x)));
+  return { email: c.email, motDePasse };
 }
 
 /** Supprime le compte employé lié à un dossier supprimé. */
@@ -173,7 +199,7 @@ export async function changerMotDePasse(email: string, actuel: string, nouveau: 
   const regle = verifierRegleMotDePasse(nouveau);
   if (regle) return { compte: null, erreur: regle };
   if (nouveau === actuel) return { compte: null, erreur: "Le nouveau mot de passe doit être différent de l'actuel." };
-  const maj: Compte = { ...compte, mdpTemporaire: false, hash: await hasher(compte.email, nouveau) };
+  const maj: Compte = { ...compte, mdpTemporaire: false, mdpInitial: undefined, hash: await hasher(compte.email, nouveau) };
   const comptes = await chargerComptes();
   ecrire(comptes.map((c) => (c.email === compte.email ? maj : c)));
   return { compte: maj, erreur: null };

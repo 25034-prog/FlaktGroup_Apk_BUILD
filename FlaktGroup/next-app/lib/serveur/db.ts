@@ -80,6 +80,8 @@ export function initialiser(): Promise<void> {
       await q`ALTER TABLE dossiers ADD COLUMN IF NOT EXISTS depart_demande_date DATE NULL`;
       await q`ALTER TABLE dossiers ADD COLUMN IF NOT EXISTS depart_demande_motif TEXT NULL`;
       await q`ALTER TABLE dossiers ADD COLUMN IF NOT EXISTS depart_demande_le TIMESTAMPTZ NULL`;
+      // Mot de passe temporaire conservé pour les RH (effacé quand l'employé choisit le sien)
+      await q`ALTER TABLE comptes ADD COLUMN IF NOT EXISTS mdp_initial TEXT NULL`;
       const n = await q`SELECT COUNT(*)::int AS n FROM comptes`;
       if (Number(n[0]?.n ?? 0) === 0) {
         for (const c of COMPTES_INITIAUX) {

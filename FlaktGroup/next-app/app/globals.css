@@ -1635,3 +1635,15 @@ input::-ms-reveal,
 input::-ms-clear {
   display: none;
 }
+
+/* Mot de passe temporaire visible par les RH */
+.mdp-rh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mdp-rh code {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}

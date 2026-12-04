@@ -10,6 +10,7 @@ import { AppShell } from '@/components/AppShell';
 import { BarreChargement, Chargement, ErrorBanner, ErrorView } from '@/components/Etats';
 import { Icone } from '@/components/Icone';
 import { Informations, MaterielDemande, Panneau } from '@/components/Panneau';
+import { IdentifiantsEmploye } from '@/components/IdentifiantsEmploye';
 import { LifecycleStepper } from '@/components/LifecycleStepper';
 import { RequireRole } from '@/components/RequireRole';
 import { StatutBadge } from '@/components/StatutBadge';
@@ -21,7 +22,7 @@ import { formatJour } from '@/lib/dates';
 import { initiales, nomComplet, posteService } from '@/lib/normalisation';
 import { couleurStatut, ROLE_INFO } from '@/lib/referentiel';
 import type { Role } from '@/lib/types';
-import { peutSupprimer } from '@/lib/workflow';
+import { CREATEUR, peutSupprimer } from '@/lib/workflow';
 
 export default function PageDossier() {
   return (
@@ -139,6 +140,11 @@ function Detail({ role }: { role: Role }) {
           <Panneau titre="Informations">
             <Informations dossier={dossier} />
           </Panneau>
+          {role === CREATEUR && (
+            <Panneau titre="Identifiants de l'employé">
+              <IdentifiantsEmploye dossier={dossier} role={role} />
+            </Panneau>
+          )}
           <Panneau titre="Historique">
             <Timeline evenements={dossier.historique} />
           </Panneau>

@@ -17,7 +17,7 @@ import {
 } from '../normalisation';
 import type { Acces, DemandeArrivee, Dossier, EtatAcces, ParametresEtape, Role, Statut } from '../types';
 import { lireJeton } from '../session';
-import type { Identifiants } from '../auth';
+import type { Identifiants, IdentifiantsEmploye } from '../auth';
 import { ApiError } from './erreurs';
 import type { ApiService } from './service';
 
@@ -80,6 +80,19 @@ export class HttpApi implements ApiService {
     }
     const data = await this.post('etape', corps, role);
     return this.dossierOuRechargement(data, id);
+  }
+
+  async getIdentifiants(id: number): Promise<IdentifiantsEmploye> {
+    return this.identifiantsDepuis(await this.get('identifiants', { id: String(id) }));
+  }
+
+  async reinitialiserMdp(id: number, role: Role): Promise<IdentifiantsEmploye> {
+    return this.identifiantsDepuis(await this.post('reinitialiser-mdp', { id }, role));
+  }
+
+  private identifiantsDepuis(data: unknown): IdentifiantsEmploye {
+    const b: Record<string, unknown> = estObjet(data) ? data : {};
+    return { email: String(b.email ?? ''), motDePasse: b.motDePasse ? String(b.motDePasse) : null };
   }
 
   async demanderDepart(id: number, date: string | null, motif: string | null): Promise<Dossier> {
