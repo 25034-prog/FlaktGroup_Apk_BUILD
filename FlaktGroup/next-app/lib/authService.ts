@@ -1,7 +1,7 @@
 // Connexion et gestion du compte : deux implémentations interchangeables.
 //  - serveur  : comptes en base PostgreSQL via l'API (mode par défaut)
 //  - local    : comptes dans le navigateur (mode démo, NEXT_PUBLIC_USE_MOCK=true)
-import { versApiError } from './api';
+import { api, versApiError } from './api';
 import { HttpApi } from './api/http';
 import {
   changerEmail as changerEmailLocal,
@@ -33,17 +33,34 @@ export interface AuthService {
 
 // ------------------------------------------------------------------ mode navigateur
 
+const MESSAGE_FERME = 'Votre compte a été fermé : vous n’avez plus accès à l’application.';
+
+/** Mode démo : un employé dont le dossier est fermé ne peut plus se connecter. */
+async function estFerme(c: Compte): Promise<boolean> {
+  if (c.role !== 'EMPLOYE' || !c.dossierId) return false;
+  try {
+    return (await api.getDossier(c.dossierId)).statut === 'FERME';
+  } catch {
+    return false;
+  }
+}
+
 const local: AuthService = {
   async restaurer() {
     const comptes = await chargerComptes();
     const session = lireSession();
     const c = session ? (comptes.find((x) => x.email === session) ?? null) : null;
     if (session && !c) ecrireSession(null);
+    if (c && (await estFerme(c))) {
+      ecrireSession(null);
+      return null;
+    }
     return c;
   },
   async connexion(email, motDePasse) {
     const c = await verifier(email, motDePasse);
     if (!c) return { compte: null, erreur: 'Adresse e-mail ou mot de passe incorrect.' };
+    if (await estFerme(c)) return { compte: null, erreur: MESSAGE_FERME };
     ecrireSession(c.email);
     return { compte: c, erreur: null };
   },

@@ -36,8 +36,6 @@ export function Informations({ dossier, sansNote = false }: { dossier: Dossier; 
   const lignes: [string, string][] = [
     ['Email', dossier.email || '—'],
     ['Poste', dossier.poste || '—'],
-    ['Service', dossier.service || '—'],
-    ['Manager', dossier.managerNom || '—'],
     ["Date d'arrivée", formatJour(dossier.dateArrivee)],
     ['Date de départ', dossier.dateDepart ? formatJour(dossier.dateDepart) : '—'],
     ['Matériel', dossier.materiel.length ? dossier.materiel.join(', ') : '—'],

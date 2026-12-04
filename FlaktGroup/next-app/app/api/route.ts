@@ -70,11 +70,21 @@ async function compteParEmail(email: string): Promise<Ligne | null> {
   return r[0] ?? null;
 }
 
+/** Un employé dont le dossier est fermé (« Compte fermé ») ne peut plus utiliser l'application. */
+async function verifierCompteOuvert(compte: Ligne) {
+  if (compte.role !== 'EMPLOYE' || !compte.dossier_id) return;
+  const r = await sql()`SELECT statut FROM dossiers WHERE id = ${Number(compte.dossier_id)}`;
+  if (r[0]?.statut === 'FERME') {
+    echec(401, 'COMPTE_FERME', 'Votre compte a été fermé : vous n’avez plus accès à l’application.');
+  }
+}
+
 async function compteConnecte(req: NextRequest): Promise<Ligne> {
   const entete = req.headers.get('authorization') ?? '';
   const email = lireJeton(entete.replace(/^Bearer\s+/i, ''));
   const compte = email ? await compteParEmail(email) : null;
   if (!compte) echec(401, 'SESSION', 'Session expirée : reconnectez-vous.');
+  await verifierCompteOuvert(compte as Ligne); // coupe aussi les sessions déjà ouvertes
   return compte as Ligne;
 }
 
@@ -138,6 +148,7 @@ async function actionConnexion(c: Ligne) {
   if (!compte || !verifierMdp(String(c.motDePasse ?? ''), compte.hash)) {
     echec(401, 'IDENTIFIANTS', 'Adresse e-mail ou mot de passe incorrect.');
   }
+  await verifierCompteOuvert(compte as Ligne);
   return { jeton: creerJeton((compte as Ligne).email), compte: comptePublic(compte as Ligne) };
 }
 
