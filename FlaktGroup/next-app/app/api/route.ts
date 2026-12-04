@@ -283,7 +283,11 @@ async function actionIdentifiants(compte: Ligne, req: NextRequest) {
   const id = Number(req.nextUrl.searchParams.get('id') ?? 0);
   const [c] = await sql()`SELECT email, mdp_temporaire, mdp_initial FROM comptes WHERE role = 'EMPLOYE' AND dossier_id = ${id}`;
   if (!c) echec(404, 'INTROUVABLE', "Aucun compte employé n'est lié à ce dossier.");
-  return { email: c.email, motDePasse: c.mdp_temporaire ? (c.mdp_initial ?? null) : null };
+  return {
+    email: c.email,
+    motDePasse: c.mdp_temporaire ? (c.mdp_initial ?? null) : null,
+    temporaire: Boolean(c.mdp_temporaire),
+  };
 }
 
 /** RH : nouveau mot de passe temporaire pour un employé (mot de passe perdu). */
@@ -294,7 +298,7 @@ async function actionReinitialiserMdp(compte: Ligne, c: Ligne) {
   const r = await sql()`UPDATE comptes SET hash = ${hasherMdp(motDePasse)}, mdp_temporaire = true, mdp_initial = ${motDePasse}
                         WHERE role = 'EMPLOYE' AND dossier_id = ${id} RETURNING email`;
   if (!r.length) echec(404, 'INTROUVABLE', "Aucun compte employé n'est lié à ce dossier.");
-  return { email: r[0].email, motDePasse };
+  return { email: r[0].email, motDePasse, temporaire: true };
 }
 
 /** L'employé demande (ou annule) son départ ; les RH / le Manager le déclarent ensuite. */

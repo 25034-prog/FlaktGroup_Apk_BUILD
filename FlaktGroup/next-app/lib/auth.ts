@@ -151,12 +151,14 @@ export async function creerCompteEmploye(d: { id: number; prenom: string; nom: s
 export interface IdentifiantsEmploye {
   email: string;
   motDePasse: string | null;
+  /** true tant que l'employé n'a pas choisi son propre mot de passe */
+  temporaire: boolean;
 }
 
 export async function identifiantsEmploye(dossierId: number): Promise<IdentifiantsEmploye | null> {
   const c = (await chargerComptes()).find((x) => x.role === 'EMPLOYE' && x.dossierId === dossierId);
   if (!c) return null;
-  return { email: c.email, motDePasse: c.mdpTemporaire ? (c.mdpInitial ?? null) : null };
+  return { email: c.email, motDePasse: c.mdpTemporaire ? (c.mdpInitial ?? null) : null, temporaire: Boolean(c.mdpTemporaire) };
 }
 
 /** Les RH génèrent un nouveau mot de passe temporaire (mot de passe perdu). */
@@ -167,7 +169,7 @@ export async function reinitialiserMdpEmploye(dossierId: number): Promise<Identi
   const motDePasse = motDePasseAleatoire();
   const maj: Compte = { ...c, mdpTemporaire: true, mdpInitial: motDePasse, hash: await hasher(c.email, motDePasse) };
   ecrire(comptes.map((x) => (x.email === c.email ? maj : x)));
-  return { email: c.email, motDePasse };
+  return { email: c.email, motDePasse, temporaire: true };
 }
 
 /** Supprime le compte employé lié à un dossier supprimé. */

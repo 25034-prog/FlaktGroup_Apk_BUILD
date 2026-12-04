@@ -92,7 +92,11 @@ export class HttpApi implements ApiService {
 
   private identifiantsDepuis(data: unknown): IdentifiantsEmploye {
     const b: Record<string, unknown> = estObjet(data) ? data : {};
-    return { email: String(b.email ?? ''), motDePasse: b.motDePasse ? String(b.motDePasse) : null };
+    return {
+      email: String(b.email ?? ''),
+      motDePasse: b.motDePasse ? String(b.motDePasse) : null,
+      temporaire: Boolean(b.temporaire),
+    };
   }
 
   async demanderDepart(id: number, date: string | null, motif: string | null): Promise<Dossier> {

@@ -66,6 +66,8 @@ export function IdentifiantsEmploye({ dossier, role }: { dossier: Dossier; role:
                   <Icone nom="copier" taille={16} />
                 </button>
               </span>
+            ) : ident.temporaire ? (
+              <span className="muted">Non conservé (compte créé avant cette fonction)</span>
             ) : (
               <span className="muted">Choisi par l&apos;employé (non visible)</span>
             )}
@@ -75,7 +77,9 @@ export function IdentifiantsEmploye({ dossier, role }: { dossier: Dossier; role:
       <p className="muted petit">
         {ident.motDePasse
           ? "Mot de passe temporaire généré par les RH. Il disparaît d'ici dès que l'employé choisit le sien."
-          : "En cas de perte, générez un nouveau mot de passe temporaire à lui transmettre."}
+          : ident.temporaire
+            ? 'Cliquez sur « Générer un nouveau mot de passe » : il sera ensuite conservé et affiché ici.'
+            : 'En cas de perte, générez un nouveau mot de passe temporaire à lui transmettre.'}
       </p>
       <button className="btn btn-secondaire" onClick={() => setConfirmer(true)}>
         <Icone nom="cle" taille={16} /> Générer un nouveau mot de passe
