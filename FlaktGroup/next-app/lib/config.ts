@@ -16,14 +16,4 @@ export const config = {
   /** true : précharge les 10 dossiers fictifs de lib/mock-data.json. false : l'application démarre vide. */
   donneesDemo: false,
   typesAcces: ['AD', 'MAIL', 'VPN', 'ERP'],
-  /**
-   * Envoi automatique des identifiants par e-mail (service gratuit EmailJS : https://www.emailjs.com).
-   * Collez ici vos 3 valeurs (ou définissez NEXT_PUBLIC_EMAILJS_* dans .env.local).
-   * Laissez vide pour désactiver l'envoi automatique.
-   */
-  emailjs: {
-    serviceId: process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || 'service_nyq09o7',
-    templateId: process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || 'template_jzqvf3a',
-    publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || 'HsLCkiY-XLKruF_Js',
-  },
 };

@@ -1,4 +1,11 @@
 import type { Identifiants, IdentifiantsEmploye } from '../auth';
+
+/** Résultat de la création d'un membre. emailEnvoi = undefined en mode démo (pas de serveur). */
+export interface MembreCree {
+  dossier: Dossier;
+  identifiants: Identifiants;
+  emailEnvoi?: { envoye: boolean; erreur: string | null };
+}
 import type { Acces, DemandeArrivee, Dossier, EtatAcces, ParametresEtape, Role, Statut } from '../types';
 
 /**
@@ -13,7 +20,7 @@ export interface ApiService {
   /** POST ?action=creer */
   creerDossier(demande: DemandeArrivee, role: Role): Promise<Dossier>;
   /** Crée le dossier + le compte employé, renvoie les identifiants temporaires. */
-  creerMembre(demande: DemandeArrivee, role: Role): Promise<{ dossier: Dossier; identifiants: Identifiants }>;
+  creerMembre(demande: DemandeArrivee, role: Role): Promise<MembreCree>;
   /** Employé : demande de départ (date souhaitée + motif), ou annulation si date = null. */
   demanderDepart(id: number, date: string | null, motif: string | null): Promise<Dossier>;
   /** RH : identifiants de l'employé avec le mot de passe généré à la création. */

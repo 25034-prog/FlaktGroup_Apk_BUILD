@@ -16,7 +16,7 @@ import { transitionValide, CREATEUR } from '../workflow';
 import type { Acces, DemandeArrivee, Dossier, EtatAcces, ParametresEtape, Role, Statut } from '../types';
 import seed from '../mock-data.json';
 import { ApiError } from './erreurs';
-import type { ApiService } from './service';
+import type { ApiService, MembreCree } from './service';
 
 const CLE = 'flakt_dossiers_v2';
 const attendre = (ms = 350) => new Promise((r) => setTimeout(r, ms));
@@ -122,7 +122,7 @@ export class MockApi implements ApiService {
     return dossier;
   }
 
-  async creerMembre(demande: DemandeArrivee, role: Role): Promise<{ dossier: Dossier; identifiants: Identifiants }> {
+  async creerMembre(demande: DemandeArrivee, role: Role): Promise<MembreCree> {
     if (!(await emailDisponible(demande.email))) {
       throw ApiError.validation('Un compte utilise déjà cette adresse e-mail.');
     }

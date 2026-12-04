@@ -11,10 +11,10 @@ import { RequireRole } from '@/components/RequireRole';
 import { useDossiers } from '@/context/DossiersContext';
 import { useToast } from '@/context/ToastContext';
 import { versApiError } from '@/lib/api';
-import type { Identifiants } from '@/lib/auth';
 import { versJourISO } from '@/lib/dates';
 import { nomComplet } from '@/lib/normalisation';
-import { emailAutomatiqueActif, envoyerIdentifiants, lienMailto, type MessageBienvenue } from '@/lib/notification';
+import type { MembreCree } from '@/lib/api/service';
+import { lienApplication, lienMailto, type MessageBienvenue } from '@/lib/notification';
 import { ROLE_INFO } from '@/lib/referentiel';
 import type { Dossier, Role } from '@/lib/types';
 import { CREATEUR } from '@/lib/workflow';
@@ -44,29 +44,15 @@ function Formulaire({ role }: { role: Role }) {
   const [erreurs, setErreurs] = useState<Partial<Record<Champs, string>>>({});
   const [envoi, setEnvoi] = useState(false);
   const [erreurServeur, setErreurServeur] = useState<string | null>(null);
-  const [cree, setCree] = useState<{ dossier: Dossier; identifiants: Identifiants } | null>(null);
-  const [etatMail, setEtatMail] = useState<{ statut: 'aucun' | 'envoi' | 'ok' | 'erreur'; message?: string }>({
-    statut: 'aucun',
-  });
+  const [cree, setCree] = useState<MembreCree | null>(null);
 
-  const messageDe = (c: { dossier: Dossier; identifiants: Identifiants }): MessageBienvenue => ({
+  const messageDe = (c: MembreCree): MessageBienvenue => ({
     email: c.identifiants.email,
     nom: nomComplet(c.dossier),
     motDePasse: c.identifiants.motDePasse,
     dateArrivee: c.dossier.dateArrivee,
+    lien: lienApplication(),
   });
-
-  const envoyerMail = async (c: { dossier: Dossier; identifiants: Identifiants }) => {
-    setEtatMail({ statut: 'envoi' });
-    const erreur = await envoyerIdentifiants(messageDe(c));
-    if (erreur) {
-      setEtatMail({ statut: 'erreur', message: erreur });
-      afficher("L'e-mail n'a pas pu être envoyé", 'alerte');
-    } else {
-      setEtatMail({ statut: 'ok' });
-      afficher(`Identifiants envoyés à ${c.identifiants.email}`, 'succes');
-    }
-  };
 
   const aujourdhui = versJourISO(new Date());
   const maj = (k: Champs) => (e: { target: { value: string } }) => setV((old) => ({ ...old, [k]: e.target.value }));
@@ -97,7 +83,7 @@ function Formulaire({ role }: { role: Role }) {
             Son espace employé est ouvert. Transmettez-lui ces identifiants : il se connecte avec son adresse
             e-mail et devra choisir son propre mot de passe dans « Mon compte ».
           </p>
-          <EtatEnvoi etat={etatMail} email={cree.identifiants.email} />
+          <EtatEnvoi resultat={cree.emailEnvoi} email={cree.identifiants.email} />
           <dl className="identifiants">
             <div>
               <dt>Adresse e-mail</dt>
@@ -109,15 +95,7 @@ function Formulaire({ role }: { role: Role }) {
             </div>
           </dl>
           <div className="succes-actions">
-            {emailAutomatiqueActif() ? (
-              <button
-                className="btn btn-secondaire"
-                onClick={() => envoyerMail(cree)}
-                disabled={etatMail.statut === 'envoi'}
-              >
-                <Icone nom="envoi" taille={16} /> {etatMail.statut === 'ok' ? "Renvoyer l'e-mail" : "Envoyer l'e-mail"}
-              </button>
-            ) : (
+            {!cree.emailEnvoi?.envoye && (
               <a className="btn btn-secondaire" href={lienMailto(messageDe(cree))}>
                 <Icone nom="mail" taille={16} /> Envoyer par e-mail
               </a>
@@ -139,7 +117,6 @@ function Formulaire({ role }: { role: Role }) {
               onClick={() => {
                 setCree(null);
                 setV(VIDE);
-                setEtatMail({ statut: 'aucun' });
               }}
             >
               <Icone nom="plus" taille={16} /> Créer un autre membre
@@ -185,7 +162,8 @@ function Formulaire({ role }: { role: Role }) {
         role,
       );
       setCree(res);
-      if (emailAutomatiqueActif()) envoyerMail(res);
+      if (res.emailEnvoi?.envoye) afficher(`Identifiants envoyés à ${res.identifiants.email}`, 'succes');
+      else if (res.emailEnvoi) afficher("L'e-mail n'a pas pu être envoyé", 'alerte');
     } catch (err) {
       setErreurServeur(versApiError(err).message);
     } finally {
@@ -268,28 +246,16 @@ function Formulaire({ role }: { role: Role }) {
   );
 }
 
-function EtatEnvoi({
-  etat,
-  email,
-}: {
-  etat: { statut: 'aucun' | 'envoi' | 'ok' | 'erreur'; message?: string };
-  email: string;
-}) {
-  if (etat.statut === 'aucun') {
-    return emailAutomatiqueActif() ? null : (
-      <div className="etat-mail">
-        <Icone nom="info" taille={16} /> Envoi automatique non configuré : utilisez « Envoyer par e-mail ».
-      </div>
-    );
-  }
-  if (etat.statut === 'envoi') {
+/** Résultat de l'envoi automatique de l'e-mail (fait par le serveur via Gmail). */
+function EtatEnvoi({ resultat, email }: { resultat: MembreCree['emailEnvoi']; email: string }) {
+  if (!resultat) {
     return (
       <div className="etat-mail">
-        <span className="spinner spinner-petit spinner-sombre" aria-hidden /> Envoi de l&apos;e-mail à {email}…
+        <Icone nom="info" taille={16} /> Mode démo : envoyez les identifiants avec « Envoyer par e-mail ».
       </div>
     );
   }
-  if (etat.statut === 'ok') {
+  if (resultat.envoye) {
     return (
       <div className="etat-mail etat-mail-ok">
         <Icone nom="check" taille={16} /> E-mail envoyé à <strong>{email}</strong>
@@ -298,7 +264,7 @@ function EtatEnvoi({
   }
   return (
     <div className="etat-mail etat-mail-erreur">
-      <Icone nom="alerte" taille={16} /> {etat.message}
+      <Icone nom="alerte" taille={16} /> {resultat.erreur}
     </div>
   );
 }

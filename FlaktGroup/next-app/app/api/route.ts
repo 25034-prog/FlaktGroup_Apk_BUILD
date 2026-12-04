@@ -5,7 +5,8 @@
 //   POST /api?action=changer-email    { motDePasse, nouvelEmail }  → { jeton, compte }
 //   POST /api?action=changer-mdp      { actuel, nouveau }          → { compte }
 //   GET  /api?action=dossiers[&id=12]                               → dossier(s)
-//   POST /api?action=creer            { nom, prenom, email, date_arrivee } → { dossier, identifiants }
+//   POST /api?action=creer            { nom, prenom, email, date_arrivee } → { dossier, identifiants, email }
+//                                     (l'e-mail de bienvenue est envoyé par Gmail : voir lib/serveur/email.ts)
 //   POST /api?action=etape            { id, statut_cible, commentaire?, date_depart?, materiel_restitue? }
 //   GET  /api?action=acces&id=12   |   POST /api?action=acces { id, type, etat }
 //   POST /api?action=supprimer        { id }
@@ -24,6 +25,7 @@ import {
   regleMotDePasse,
   verifierMdp,
 } from '@/lib/serveur/securite';
+import { envoyerBienvenue } from '@/lib/serveur/email';
 import { CREATEUR, TRANSITIONS } from '@/lib/workflow';
 
 export const dynamic = 'force-dynamic';
@@ -188,7 +190,7 @@ async function actionDossiers(compte: Ligne, req: NextRequest) {
   return chargerDossiers();
 }
 
-async function actionCreer(compte: Ligne, c: Ligne) {
+async function actionCreer(compte: Ligne, c: Ligne, req: NextRequest) {
   exigerRole(compte, [CREATEUR], "Seuls les RH peuvent créer un membre.");
   const champs: [string, string][] = [
     ['prenom', 'Le prénom'],
@@ -219,7 +221,15 @@ async function actionCreer(compte: Ligne, c: Ligne) {
           VALUES (${email}, ${hasherMdp(motDePasse)}, ${`${texte(c, 'prenom')} ${texte(c, 'nom')}`}, 'EMPLOYE', ${id}, true,
                   ${motDePasse})`;
 
-  return { dossier: await dossier(id), identifiants: { email, motDePasse } };
+  const d = await dossier(id);
+  const resultatEmail = await envoyerBienvenue({
+    email,
+    nom: `${texte(c, 'prenom')} ${texte(c, 'nom')}`,
+    motDePasse,
+    dateArrivee: texte(c, 'date_arrivee'),
+    lien: `${req.nextUrl.origin}/`,
+  });
+  return { dossier: d, identifiants: { email, motDePasse }, email: resultatEmail };
 }
 
 async function actionEtape(compte: Ligne, c: Ligne) {
@@ -344,7 +354,7 @@ async function traiter(req: NextRequest, methode: 'GET' | 'POST') {
       case 'dossiers':
         return ok(await actionDossiers(compte, req));
       case 'creer':
-        return ok(await actionCreer(compte, corps), 201);
+        return ok(await actionCreer(compte, corps, req), 201);
       case 'etape':
         return ok(await actionEtape(compte, corps));
       case 'acces':

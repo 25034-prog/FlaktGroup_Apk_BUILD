@@ -3,7 +3,7 @@
 // État partagé des dossiers : liste, filtres, recherche, chargement, erreurs, actions.
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError, versApiError } from '@/lib/api';
-import type { Identifiants } from '@/lib/auth';
+import type { MembreCree } from '@/lib/api/service';
 import { config } from '@/lib/config';
 import { horodatage } from '@/lib/dates';
 import { correspond, derniereActivite } from '@/lib/normalisation';
@@ -56,7 +56,7 @@ interface DossiersCtx {
   setFiltre: (f: FiltreDossier) => void;
   charger: () => Promise<void>;
   rafraichirDossier: (id: number) => Promise<Dossier>;
-  creer: (d: DemandeArrivee, role: Role) => Promise<{ dossier: Dossier; identifiants: Identifiants }>;
+  creer: (d: DemandeArrivee, role: Role) => Promise<MembreCree>;
   supprimer: (d: Dossier, role: Role) => Promise<void>;
   /** Employé : demande son départ (date + motif) ou l'annule (date = null). */
   demanderDepart: (id: number, date: string | null, motif: string | null) => Promise<Dossier>;
@@ -117,9 +117,9 @@ export function DossiersProvider({ children }: { children: ReactNode }) {
   /** Crée le dossier ET le compte de connexion de l'employé (Espace employé). */
   const creer = useCallback(
     async (demande: DemandeArrivee, role: Role) => {
-      const { dossier, identifiants } = await api.creerMembre(demande, role);
-      remplacer(dossier);
-      return { dossier, identifiants };
+      const res = await api.creerMembre(demande, role);
+      remplacer(res.dossier);
+      return res;
     },
     [remplacer],
   );

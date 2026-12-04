@@ -81,19 +81,20 @@ Comptes stockés dans le navigateur, mots de passe en empreinte SHA-256.
 
 Pour repartir de zéro : F12 → Application → Local Storage → supprimer les clés `flakt_…`.
 
-## Envoi automatique des identifiants par e-mail (EmailJS)
+## Envoi automatique des identifiants par e-mail (Gmail)
 
-1. Créer un compte gratuit sur https://www.emailjs.com
-2. **Email Services** → *Add New Service* → Gmail (ou autre) → noter le **Service ID**.
-3. **Email Templates** → *Create New Template* :
-   - *To Email* : `{{to_email}}`
-   - *Subject* : `{{subject}}`
-   - *Content* : `{{message}}`
-   → noter le **Template ID**.
-4. **Account** → noter la **Public Key**.
-5. Coller les 3 valeurs dans `lib/config.ts` (bloc `emailjs`), enregistrer.
+À la création d'un membre, le serveur envoie l'e-mail de bienvenue (lien du site, adresse de
+connexion, mot de passe temporaire) depuis une vraie adresse Gmail.
 
-Sans configuration, le bouton « Envoyer par e-mail » ouvre la messagerie avec le message déjà rédigé.
+1. Sur la Gmail d'envoi (ex. supnumgpis@gmail.com) : activer la **validation en deux étapes**
+   (https://myaccount.google.com/security).
+2. Créer un **mot de passe d'application** : https://myaccount.google.com/apppasswords
+3. Vercel → projet → *Settings* → *Environment Variables* :
+   - `GMAIL_USER` = l'adresse Gmail
+   - `GMAIL_APP_PASSWORD` = le code de 16 lettres
+4. *Redeploy*. Le code est dans `lib/serveur/email.ts` (jamais envoyé au navigateur).
+
+En mode démo (sans serveur), le bouton « Envoyer par e-mail » ouvre la messagerie avec le texte prêt.
 
 ## Scénario de démo (≈ 3 min)
 

@@ -19,7 +19,7 @@ import type { Acces, DemandeArrivee, Dossier, EtatAcces, ParametresEtape, Role, 
 import { lireJeton } from '../session';
 import type { Identifiants, IdentifiantsEmploye } from '../auth';
 import { ApiError } from './erreurs';
-import type { ApiService } from './service';
+import type { ApiService, MembreCree } from './service';
 
 export class HttpApi implements ApiService {
   private baseUrl: string;
@@ -55,13 +55,17 @@ export class HttpApi implements ApiService {
   }
 
   /** Crée le dossier ET le compte employé (le serveur renvoie les identifiants temporaires). */
-  async creerMembre(demande: DemandeArrivee, role: Role): Promise<{ dossier: Dossier; identifiants: Identifiants }> {
+  async creerMembre(demande: DemandeArrivee, role: Role): Promise<MembreCree> {
     const data = await this.post('creer', { ...demandeVersJson(demande), role }, role);
     const dossier = await this.dossierOuRechargement(data);
     const brut: Record<string, unknown> = estObjet(data) && estObjet(data.identifiants) ? data.identifiants : {};
     return {
       dossier,
       identifiants: { email: String(brut.email ?? dossier.email), motDePasse: String(brut.motDePasse ?? '') },
+      emailEnvoi:
+        estObjet(data) && estObjet(data.email)
+          ? { envoye: data.email.envoye === true, erreur: data.email.erreur ? String(data.email.erreur) : null }
+          : { envoye: false, erreur: "Le serveur n'a pas indiqué si l'e-mail a été envoyé." },
     };
   }
 
